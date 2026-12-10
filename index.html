@@ -148,12 +148,12 @@
           <!-- Quick Feature Toggles Row: Auto-Pause, Voice, Ghost Pacer Status -->
           <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-1.5 text-[11px]">
             <button id="btn-toggle-autopause" class="flex-1 py-1.5 px-2 rounded-lg font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition">
-              ⏸ Auto-Pause: ON
+          <!-- Quick Feature Toggles Row: Voice Coach & Ghost Pacer Status -->
+          <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2 text-[11px]">
+            <button id="btn-toggle-voice" class="flex-1 min-h-[38px] py-1.5 px-3 rounded-xl font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition">
+              🔊 AI Voice Coach: ON
             </button>
-            <button id="btn-toggle-voice" class="flex-1 py-1.5 px-2 rounded-lg font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-              🔊 Voice: ON
-            </button>
-            <button onclick="switchTab('drills')" id="ghost-status-chip" class="flex-1 py-1.5 px-2 rounded-lg font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 truncate transition">
+            <button onclick="switchTab('drills')" id="ghost-status-chip" class="flex-1 min-h-[38px] py-1.5 px-3 rounded-xl font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 truncate transition">
               👻 Ghost: OFF
             </button>
           </div>
@@ -189,29 +189,31 @@
           </div>
         </div>
 
-        <!-- Primary Drift-Free Stopwatch & Dual Distance Card -->
-        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-center relative overflow-hidden">
-          <div class="flex items-center justify-center gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Drift-Free Stopwatch</span>
-            <span id="autopause-badge" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 text-[9px] font-extrabold uppercase">AUTO-PAUSED</span>
-          </div>
-          <div id="live-timer" class="font-mono text-4xl sm:text-[42px] font-black tracking-tight tabular-nums text-slate-900 dark:text-white mt-0.5">
-            00:00:00<span class="text-xl text-emerald-600 dark:text-emerald-400">.0</span>
+        <!-- Hero Distance (KM + Meters Badge) & Drift-Free Stopwatch Card -->
+        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-center relative overflow-hidden space-y-2.5">
+          <!-- Hero Kilometer Display -->
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Total Distance Covered</div>
+            <div class="mt-0.5 flex items-baseline justify-center gap-1.5 leading-none">
+              <span id="live-dist-km" style="font-size: clamp(3.2rem, 12vw, 4.5rem);" class="font-mono font-black tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400 leading-none">0.00</span>
+              <span class="text-lg font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">KM</span>
+            </div>
+            <!-- Crisp High-Contrast Meters Badge & 400m Track Lap Pill -->
+            <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
+              <span id="live-dist-m" class="px-3 py-1 rounded-full bg-slate-900 text-white dark:bg-emerald-500/20 dark:text-emerald-300 border border-slate-800 dark:border-emerald-500/30 font-mono text-xs font-black tabular-nums tracking-wide">
+                0 M
+              </span>
+              <span id="live-track-lap" class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-mono text-xs font-extrabold tabular-nums">
+                400m Lap 1
+              </span>
+            </div>
           </div>
 
-          <!-- Dual Distance + 400m Track Lap Readout -->
-          <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-700">
-            <div class="px-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Distance</div>
-              <div id="live-dist-km" class="font-mono text-xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">0.00 <span class="text-[10px]">km</span></div>
-            </div>
-            <div class="px-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Meters</div>
-              <div id="live-dist-m" class="font-mono text-xl font-black tabular-nums text-slate-800 dark:text-slate-100 mt-0.5">0 <span class="text-[10px]">m</span></div>
-            </div>
-            <div class="px-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">400m Laps</div>
-              <div id="live-track-lap" class="font-mono text-xl font-black tabular-nums text-amber-600 dark:text-amber-400 mt-0.5">Lap 1</div>
+          <!-- High-Visibility Drift-Free Stopwatch -->
+          <div class="pt-2.5 border-t border-slate-200/80 dark:border-slate-700/80">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Drift-Free Stopwatch</div>
+            <div id="live-timer" class="font-mono text-3xl sm:text-4xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white mt-0.5">
+              00:00:00<span class="text-lg text-emerald-600 dark:text-emerald-400">.0</span>
             </div>
           </div>
         </div>
@@ -907,7 +909,6 @@
       KEY_GOAL: 'rtp_goal_v2',
       KEY_THEME: 'rtp_theme_v2',
       KEY_VOICE: 'rtp_voice_v2',
-      KEY_AUTOPAUSE: 'rtp_autopause_v2',
       KEY_SHOES: 'rtp_shoes_v2',
       KEY_ACTIVE_SHOE: 'rtp_active_shoe_v2',
 
@@ -923,8 +924,6 @@
       setTheme(t) { localStorage.setItem(this.KEY_THEME, t); },
       getVoice() { return localStorage.getItem(this.KEY_VOICE) !== 'false'; },
       setVoice(v) { localStorage.setItem(this.KEY_VOICE, String(v)); },
-      getAutoPause() { return localStorage.getItem(this.KEY_AUTOPAUSE) !== 'false'; },
-      setAutoPause(v) { localStorage.setItem(this.KEY_AUTOPAUSE, String(v)); },
 
       getShoes() {
         try {
@@ -980,12 +979,9 @@
      */
     const AppState = {
       status: 'idle', // 'idle' | 'running' | 'paused'
-      autoPaused: false,
-      lastMovementTime: 0,
 
       goal: Prefs.getGoal(),
       voiceEnabled: Prefs.getVoice(),
-      autoPauseEnabled: Prefs.getAutoPause(),
       shoes: Prefs.getShoes(),
       activeShoeId: Prefs.getActiveShoeId(),
 
@@ -1113,9 +1109,19 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.rate = 1.05;
+        u.rate = 1.04;
+        u.pitch = 1.05;
         window.speechSynthesis.speak(u);
       } catch (e) {}
+    }
+
+    function formatSpokenDuration(totalSec) {
+      const s = Math.max(0, Math.round(totalSec));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      if (mins === 0) return `${secs} seconds`;
+      if (secs === 0) return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+      return `${mins} ${mins === 1 ? 'minute' : 'minutes'} ${secs} seconds`;
     }
 
     /**
@@ -1213,7 +1219,7 @@
         return;
       }
 
-      if (AppState.status === 'paused' && !AppState.autoPaused) {
+      if (AppState.status === 'paused') {
         return;
       }
 
@@ -1249,14 +1255,6 @@
         AppState.currentSpeedKmh = smoothedZero < 0.8 ? 0 : smoothedZero;
         updateTelemetryUI();
         return;
-      }
-
-      // Valid Movement Detected!
-      AppState.lastMovementTime = Date.now();
-
-      // Auto-Resume if currently Auto-Paused
-      if (AppState.status === 'paused' && AppState.autoPaused) {
-        resumeRun(true);
       }
 
       const smoothedSpeedKmh = speedKalman.update(rawSpeedKmh);
@@ -1371,57 +1369,87 @@
 
     /**
      * =========================================================================
-     * 6. 400M TRACK LAP COUNTER, GHOST PACER & HIIT INTERVAL TRAINER
+     * 6. 400M TRACK LAP COUNTER, AI VOICE COACH, GHOST PACER & HIIT TRAINER
      * =========================================================================
      */
+    function getMotivationalPaceFeedback(elapsedMs) {
+      const g = AppState.goal;
+      const elapsedSec = Math.max(1, elapsedMs / 1000);
+      const avgSpeedKmh = (AppState.totalMeters / 1000) / (elapsedSec / 3600);
+      const activeSpeedKmh = AppState.currentSpeedKmh > 1.5 ? AppState.currentSpeedKmh : avgSpeedKmh;
+
+      if (g.mode === 'exam' && g.targetMeters > 0 && g.targetSeconds > 0) {
+        const reqMps = g.targetMeters / g.targetSeconds;
+        const diffM = AppState.totalMeters - reqMps * elapsedSec;
+        if (diffM >= 0) {
+          return "Outstanding pace! You are running ahead of target—keep this momentum going, you're crushing it!";
+        }
+        return "You are slightly behind target pace. Push harder, pump your arms, and increase your speed—you can do this!";
+      }
+
+      // Benchmark against 12.0 km/h (5:00 min/km) in Distance, Time, or Free Run modes
+      if (activeSpeedKmh >= 12.0) {
+        return "Outstanding pace! You are running ahead of target—keep this momentum going, you're crushing it!";
+      }
+      return "You are slightly behind target pace. Push harder, pump your arms, and increase your speed—you can do this!";
+    }
+
     function checkTrackLapsAndMilestones(elapsedMs) {
       while (AppState.totalMeters >= AppState.nextLapMilestoneM) {
         const lapNum = AppState.splits.length + 1;
+        const milestoneM = AppState.nextLapMilestoneM;
         const prevTotalMs = AppState.splits.length > 0 ? AppState.splits[AppState.splits.length - 1].totalTimeMs : 0;
         const splitTimeMs = elapsedMs - prevTotalMs;
         const splitSpeedKmh = splitTimeMs > 0 ? 0.4 / (splitTimeMs / 3600000) : 0;
 
         AppState.splits.push({
           lapNumber: lapNum,
-          distanceM: AppState.nextLapMilestoneM,
+          distanceM: milestoneM,
           splitTimeMs,
           totalTimeMs: elapsedMs,
           avgSpeedKmh: Number(splitSpeedKmh.toFixed(2))
         });
 
-        // Haptic Vibration + Voice Split Announcement
+        // Haptic Vibration + Full-Telemetry Voice Coach Announcement
         vibrateDevice([180, 80, 180]);
         renderLiveSplits();
 
-        const pacingSpeech = getTargetSpeechDelta(elapsedMs);
-        speakCoach(`Lap ${lapNum} complete. ${AppState.nextLapMilestoneM} meters in ${formatShortTime(elapsedMs / 1000)}. Lap time ${formatShortTime(splitTimeMs / 1000)}. ${pacingSpeech}`);
+        const spokenTime = formatSpokenDuration(elapsedMs / 1000);
+        const liveSpd = (AppState.currentSpeedKmh > 1 ? AppState.currentSpeedKmh : splitSpeedKmh).toFixed(1);
+        const coachAdvice = getMotivationalPaceFeedback(elapsedMs);
+
+        if (milestoneM % 1000 === 0) {
+          const kmCount = milestoneM / 1000;
+          speakCoach(
+            `${kmCount} ${kmCount === 1 ? 'kilometer' : 'kilometers'} completed! Time: ${spokenTime}. Current speed: ${liveSpd} kilometers per hour. ${coachAdvice}`
+          );
+        } else {
+          speakCoach(
+            `Lap ${lapNum}, ${milestoneM} meters completed! Time: ${spokenTime}. Current speed: ${liveSpd} kilometers per hour. ${coachAdvice}`
+          );
+        }
 
         AppState.nextLapMilestoneM += 400;
       }
 
-      // Halfway & Final 100m Cues
+      // Halfway & Final 400m / 200m Sprint Boost Cues
       const g = AppState.goal;
       if ((g.mode === 'exam' || g.mode === 'distance') && g.targetMeters > 0) {
         if (AppState.totalMeters >= g.targetMeters / 2 && !AppState.announcedMilestones.has('half')) {
           AppState.announcedMilestones.add('half');
-          speakCoach(`Halfway mark reached. ${getTargetSpeechDelta(elapsedMs)}`);
+          const coachAdvice = getMotivationalPaceFeedback(elapsedMs);
+          speakCoach(`Halfway mark reached! ${coachAdvice}`);
         }
-        if (g.targetMeters > 200 && AppState.totalMeters >= g.targetMeters - 100 && !AppState.announcedMilestones.has('final100')) {
-          AppState.announcedMilestones.add('final100');
+        if (g.targetMeters >= 800 && AppState.totalMeters >= g.targetMeters - 400 && !AppState.announcedMilestones.has('final400')) {
+          AppState.announcedMilestones.add('final400');
+          vibrateDevice([200, 100, 200]);
+          speakCoach("Final 400 meters! Give everything you've got—sprint to the finish line!");
+        } else if (g.targetMeters >= 400 && AppState.totalMeters >= g.targetMeters - 200 && !AppState.announcedMilestones.has('final200')) {
+          AppState.announcedMilestones.add('final200');
           vibrateDevice([250, 100, 250]);
-          speakCoach('Final 100 meters! Sprint to the finish!');
+          speakCoach("Final stretch! Give everything you've got—sprint to the finish line!");
         }
       }
-    }
-
-    function getTargetSpeechDelta(elapsedMs) {
-      const g = AppState.goal;
-      if (g.mode !== 'exam' || !g.targetMeters || !g.targetSeconds) return '';
-      const reqMps = g.targetMeters / g.targetSeconds;
-      const diffM = Math.round(AppState.totalMeters - reqMps * (elapsedMs / 1000));
-      if (diffM >= 5) return `Ahead by ${diffM} meters.`;
-      if (diffM <= -5) return `Behind by ${Math.abs(diffM)} meters.`;
-      return 'On target pace.';
     }
 
     function updateGhostPacer(elapsedMs) {
@@ -1503,17 +1531,6 @@
       const tick = () => {
         if (AppState.status === 'idle') return;
 
-        // Check Auto-Pause (>4 seconds stationary while running)
-        if (
-          AppState.status === 'running' &&
-          AppState.autoPauseEnabled &&
-          AppState.lastMovementTime > 0 &&
-          Date.now() - AppState.lastMovementTime > 4500 &&
-          AppState.totalMeters > 5
-        ) {
-          pauseRun(true);
-        }
-
         const elapsedMs = getElapsedMs();
         updateTimerAndPacerUI(elapsedMs);
         updateGhostPacer(elapsedMs);
@@ -1532,7 +1549,7 @@
       const secs = Math.floor(totalSec % 60);
       const tenths = Math.floor((elapsedMs % 1000) / 100);
       document.getElementById('live-timer').innerHTML =
-        `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}<span class="text-xl text-emerald-600 dark:text-emerald-400">.${tenths}</span>`;
+        `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}<span class="text-lg text-emerald-600 dark:text-emerald-400">.${tenths}</span>`;
 
       const g = AppState.goal;
       const bar = document.getElementById('goal-progress-bar');
@@ -1599,9 +1616,9 @@
       const calories = Math.round(distKm * 65);
       const currentLap = Math.floor(AppState.totalMeters / 400) + 1;
 
-      document.getElementById('live-dist-km').innerHTML = `${distKm.toFixed(2)} <span class="text-[10px]">km</span>`;
-      document.getElementById('live-dist-m').innerHTML = `${Math.round(AppState.totalMeters)} <span class="text-[10px]">m</span>`;
-      document.getElementById('live-track-lap').textContent = `Lap ${currentLap}`;
+      document.getElementById('live-dist-km').textContent = distKm.toFixed(2);
+      document.getElementById('live-dist-m').textContent = `${Math.round(AppState.totalMeters).toLocaleString()} M`;
+      document.getElementById('live-track-lap').textContent = `400m Lap ${currentLap}`;
       document.getElementById('live-speed').textContent = AppState.currentSpeedKmh.toFixed(1);
       document.getElementById('live-pace').innerHTML = `${speedToPace(AppState.currentSpeedKmh)} <span class="text-[10px] font-normal text-slate-400">/km</span>`;
       document.getElementById('live-avg-speed').innerHTML = `${avgSpeedKmh.toFixed(1)} <span class="text-[10px] font-normal">km/h</span>`;
@@ -1851,11 +1868,9 @@
     function startRun(stabilizedAnchor = null) {
       speedKalman.reset();
       AppState.status = 'running';
-      AppState.autoPaused = false;
       AppState.startTimeEpoch = Date.now();
       AppState.pauseStartEpoch = 0;
       AppState.totalPausedMs = 0;
-      AppState.lastMovementTime = Date.now();
 
       AppState.totalMeters = 0;
       AppState.currentSpeedKmh = 0;
@@ -1891,7 +1906,6 @@
       document.getElementById('controls-idle').classList.add('hidden');
       document.getElementById('controls-paused').classList.add('hidden');
       document.getElementById('controls-running').classList.remove('hidden');
-      document.getElementById('autopause-badge').classList.add('hidden');
 
       requestWakeLock();
       startStopwatchLoop();
@@ -1901,56 +1915,46 @@
       // Crisp Web Audio API starting beep + haptic vibration + Voice Coach announcement
       playStartBeep();
       vibrateDevice([200, 100, 200]);
-      speakCoach('GPS locked. Run started!');
+      speakCoach('GPS locked. Run started! Give your best!');
       showToast('GPS Locked — Stopwatch Started');
     }
 
-    function pauseRun(isAuto = false) {
+    function pauseRun() {
       if (AppState.status !== 'running') return;
       AppState.status = 'paused';
-      AppState.autoPaused = isAuto;
       AppState.pauseStartEpoch = Date.now();
       AppState.currentSpeedKmh = 0;
       speedKalman.reset();
 
       document.getElementById('controls-running').classList.add('hidden');
       document.getElementById('controls-paused').classList.remove('hidden');
-      if (isAuto) {
-        document.getElementById('autopause-badge').classList.remove('hidden');
-        speakCoach('Auto paused.');
-      } else {
-        document.getElementById('autopause-badge').classList.add('hidden');
-        speakCoach('Paused.');
-      }
+
+      const distKm = (AppState.totalMeters / 1000).toFixed(2);
+      speakCoach(`Run paused at ${distKm} kilometers. Take a breath, stay ready.`);
       updateTelemetryUI();
     }
 
-    function resumeRun(isAuto = false) {
+    function resumeRun() {
       if (AppState.status !== 'paused') return;
       AppState.totalPausedMs += Date.now() - AppState.pauseStartEpoch;
       AppState.status = 'running';
-      AppState.autoPaused = false;
-      AppState.lastMovementTime = Date.now();
-      AppState.lastValidCoord = null; // Prevent straight-line jump after pause
+      AppState.lastValidCoord = null; // Prevent straight-line jump after manual pause
 
       document.getElementById('controls-paused').classList.add('hidden');
       document.getElementById('controls-running').classList.remove('hidden');
-      document.getElementById('autopause-badge').classList.add('hidden');
       requestWakeLock();
-      speakCoach(isAuto ? 'Resumed.' : 'Run resumed.');
+      speakCoach("Run resumed! Let's pick up the pace!");
     }
 
     async function finishAndSaveRun() {
       const totalElapsedMs = getElapsedMs();
       AppState.status = 'idle';
-      AppState.autoPaused = false;
       cancelAnimationFrame(AppState.timerRafId);
       releaseWakeLock();
 
       document.getElementById('controls-running').classList.add('hidden');
       document.getElementById('controls-paused').classList.add('hidden');
       document.getElementById('controls-idle').classList.remove('hidden');
-      document.getElementById('autopause-badge').classList.add('hidden');
       document.getElementById('hiit-live-banner').classList.add('hidden');
       document.getElementById('ghost-live-row').classList.add('hidden');
 
@@ -2029,7 +2033,7 @@
       await refreshAnalyticsAndShoes();
 
       vibrateDevice([200, 100, 200]);
-      speakCoach(`Run saved. ${goalStatus}. Distance ${distKm.toFixed(2)} kilometers.`);
+      speakCoach(`Workout complete! Total distance ${distKm.toFixed(2)} kilometers in ${formatShortTime(totalSec)}. Great effort!`);
       showToast('Run Auto-Saved to RunningTrackerProDB');
 
       // Reset live readouts
@@ -2958,14 +2962,11 @@
     }
 
     function updateToggleChips() {
-      const apBtn = document.getElementById('btn-toggle-autopause');
-      apBtn.textContent = AppState.autoPauseEnabled ? '⏸ Auto-Pause: ON' : '⏸ Auto-Pause: OFF';
-      apBtn.className = AppState.autoPauseEnabled
-        ? 'flex-1 py-1.5 px-2 rounded-lg font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition'
-        : 'flex-1 py-1.5 px-2 rounded-lg font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-500 transition';
-
       const vBtn = document.getElementById('btn-toggle-voice');
-      vBtn.textContent = AppState.voiceEnabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+      vBtn.textContent = AppState.voiceEnabled ? '🔊 AI Voice Coach: ON' : '🔇 AI Voice Coach: OFF';
+      vBtn.className = AppState.voiceEnabled
+        ? 'flex-1 min-h-[38px] py-1.5 px-3 rounded-xl font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition'
+        : 'flex-1 min-h-[38px] py-1.5 px-3 rounded-xl font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-500 transition';
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -2988,24 +2989,23 @@
         b.addEventListener('click', () => switchTab(b.dataset.tab))
       );
 
-      // Theme & Quick Toggles
+      // Theme & Voice Coach Toggle
       document.getElementById('theme-toggle-btn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
         Prefs.setTheme(isDark ? 'dark' : 'light');
-      });
-
-      document.getElementById('btn-toggle-autopause').addEventListener('click', () => {
-        AppState.autoPauseEnabled = !AppState.autoPauseEnabled;
-        Prefs.setAutoPause(AppState.autoPauseEnabled);
-        updateToggleChips();
-        showToast(AppState.autoPauseEnabled ? 'Auto-Pause Enabled' : 'Auto-Pause Disabled');
       });
 
       document.getElementById('btn-toggle-voice').addEventListener('click', () => {
         AppState.voiceEnabled = !AppState.voiceEnabled;
         Prefs.setVoice(AppState.voiceEnabled);
         updateToggleChips();
-        showToast(AppState.voiceEnabled ? 'Voice Coach Enabled' : 'Voice Coach Muted');
+        if (AppState.voiceEnabled) {
+          speakCoach('AI Voice Coach activated.');
+          showToast('AI Voice Coach Enabled');
+        } else {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          showToast('AI Voice Coach Muted');
+        }
       });
 
       document.getElementById('alert-banner-close').addEventListener('click', () => {
@@ -3025,8 +3025,8 @@
         initiateGpsCalibration();
       });
 
-      document.getElementById('btn-pause-run').addEventListener('click', () => pauseRun(false));
-      document.getElementById('btn-resume-run').addEventListener('click', () => resumeRun(false));
+      document.getElementById('btn-pause-run').addEventListener('click', pauseRun);
+      document.getElementById('btn-resume-run').addEventListener('click', resumeRun);
       setupHoldToFinish('btn-hold-finish-running', 'hold-fill-running');
       setupHoldToFinish('btn-hold-finish-paused', 'hold-fill-paused');
 
