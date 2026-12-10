@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F4F6FA" />
+  <meta name="theme-color" content="#E2E8F0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>RunningTrackerPro — Student Physical Exam & GPS Run Tracker</title>
+  <title>RunningTrackerPro — Crystal Aero Glass Telemetry Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,16 +21,13 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            daylight: {
-              canvas: '#F4F6FA',
-              card: '#FFFFFF',
+            aero: {
               ink: '#0B1120',
               emerald: '#00C853',
               cobalt: '#2563EB',
             },
-            carbon: {
-              canvas: '#090D16',
-              card: '#111827',
+            obsidian: {
+              canvas: '#060A12',
               volt: '#00F57A',
             }
           }
@@ -40,20 +37,22 @@
   </script>
   <style>
     :root {
-      --bg-canvas: #F4F6FA;
-      --bg-card: #FFFFFF;
-      --border-card: rgba(15, 23, 42, 0.08);
-      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.04);
+      --bg-mesh: linear-gradient(135deg, #E2E8F0 0%, #EEF4FF 45%, #E6F7F0 100%);
+      --glass-surface: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-border-subtle: rgba(15, 23, 42, 0.08);
+      --glass-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
       --ink-primary: #0B1120;
       --accent-emerald: #00C853;
       --accent-cobalt: #2563EB;
     }
 
     html.dark {
-      --bg-canvas: #090D16;
-      --bg-card: #111827;
-      --border-card: rgba(255, 255, 255, 0.08);
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --bg-mesh: linear-gradient(145deg, #060A12 0%, #0B1221 50%, #071318 100%);
+      --glass-surface: rgba(17, 24, 39, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-border-subtle: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
       --ink-primary: #F8FAFC;
       --accent-emerald: #00F57A;
       --accent-cobalt: #3B82F6;
@@ -71,32 +70,85 @@
       max-width: 100vw;
       overflow-x: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-canvas);
+      background: var(--bg-mesh);
+      background-attachment: fixed;
       color: var(--ink-primary);
       user-select: none;
     }
 
     .app-viewport {
       min-height: 100dvh;
-      background-color: var(--bg-canvas);
+      background: var(--bg-mesh);
       padding-top: env(safe-area-inset-top, 0px);
+      position: relative;
     }
 
-    .bento-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-card);
-      box-shadow: var(--shadow-card);
+    /* Ambient Soft-Glow Orbs behind Glass Cards */
+    .ambient-orb-1 {
+      position: fixed;
+      top: -60px;
+      right: -50px;
+      width: 260px;
+      height: 260px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 200, 83, 0.16) 0%, rgba(0, 200, 83, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-orb-2 {
+      position: fixed;
+      top: 240px;
+      left: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    html.dark .ambient-orb-1 {
+      background: radial-gradient(circle, rgba(0, 245, 122, 0.13) 0%, rgba(0, 245, 122, 0) 70%);
+    }
+
+    html.dark .ambient-orb-2 {
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0) 70%);
+    }
+
+    /* Authentic Frosted Glass Cards */
+    .glass-card, .bento-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Smoked Obsidian Glass Hero Cockpit */
+    .hero-obsidian-glass {
+      background: linear-gradient(155deg, rgba(11, 17, 32, 0.92) 0%, rgba(15, 23, 42, 0.88) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px -10px rgba(11, 17, 32, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    html.dark .hero-obsidian-glass {
+      background: linear-gradient(155deg, rgba(13, 20, 36, 0.86) 0%, rgba(8, 12, 22, 0.92) 100%);
+      border: 1px solid rgba(0, 245, 122, 0.22);
+      box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(0, 245, 122, 0.18);
     }
 
     .cta-emerald-gradient {
       background: linear-gradient(135deg, #00C853 0%, #059669 100%);
-      box-shadow: 0 10px 24px -4px rgba(0, 200, 83, 0.38);
+      box-shadow: 0 12px 28px -4px rgba(0, 200, 83, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     html.dark .cta-emerald-gradient {
       background: linear-gradient(135deg, #00F57A 0%, #10B981 100%);
       color: #052e16;
-      box-shadow: 0 10px 26px -4px rgba(0, 245, 122, 0.32);
+      box-shadow: 0 12px 28px -4px rgba(0, 245, 122, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
     .tabular-nums {
@@ -115,12 +167,22 @@
 
     @keyframes pulse-ring {
       0% { transform: scale(0.95); opacity: 0.85; }
-      70% { transform: scale(1.2); opacity: 0; }
+      70% { transform: scale(1.25); opacity: 0; }
       100% { transform: scale(0.95); opacity: 0; }
+    }
+
+    @keyframes voice-wave {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.15); }
     }
 
     .gps-pulse {
       animation: pulse-ring 1.8s infinite;
+    }
+
+    .voice-active-wave {
+      animation: voice-wave 1.1s ease-in-out infinite;
+      transform-origin: center;
     }
 
     .tab-panel {
@@ -132,38 +194,48 @@
     }
 
     .bottom-nav-glass {
-      padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
     .main-safe-bottom {
-      padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
 <body class="transition-colors duration-200">
 
-  <!-- Main Mobile-First Container (360px - 430px centered, 100dvh safe-area) -->
-  <div id="app-shell" class="app-viewport mx-auto w-full max-w-[430px] flex flex-col relative overflow-x-hidden border-x border-slate-200/70 dark:border-white/[0.07]">
+  <!-- Ambient Soft-Glow Orbs for Authentic Glass Refraction -->
+  <div class="ambient-orb-1"></div>
+  <div class="ambient-orb-2"></div>
 
-    <!-- Top Fixed Athletic Header -->
-    <header class="sticky top-0 z-30 bg-[#F4F6FA]/90 dark:bg-[#090D16]/90 backdrop-blur-xl border-b border-slate-900/[0.06] dark:border-white/[0.07] px-3.5 py-2 flex items-center justify-between">
+  <!-- Main Mobile-First Container (360px - 430px centered, 100dvh safe-area) -->
+  <div id="app-shell" class="app-viewport mx-auto w-full max-w-[430px] flex flex-col relative z-10 overflow-x-hidden border-x border-white/50 dark:border-white/[0.08]">
+
+    <!-- 1. Sleek Frosted Top App Bar -->
+    <header class="sticky top-0 z-30 bg-white/65 dark:bg-[#060A12]/75 backdrop-blur-xl border-b border-white/70 dark:border-white/[0.08] px-3.5 py-2.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-[#0B1120] dark:bg-[#00F57A] text-white dark:text-[#090D16] flex items-center justify-center shadow-sm">
-          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        <!-- Geometric SVG App Emblem -->
+        <div class="w-9 h-9 rounded-2xl bg-[#0B1120] dark:bg-[#00F57A] text-white dark:text-[#060A12] flex items-center justify-center shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-[13px] font-black tracking-tight leading-none text-[#0B1120] dark:text-white">
+          <h1 class="text-[14px] font-black tracking-tight leading-none text-[#0B1120] dark:text-white">
             RUNNING<span class="text-[#00C853] dark:text-[#00F57A]">PRO</span>
           </h1>
-          <p class="text-[9px] font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase mt-0.5">Kalman GPS • Offline</p>
+          <p class="text-[9px] font-extrabold text-slate-500 dark:text-slate-400 tracking-[0.16em] uppercase mt-0.5">KALMAN GPS ENGINE</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <!-- GPS Warm-Up & Satellite Lock Badge -->
-        <div id="gps-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-[10px] font-extrabold tracking-tight">
+      <div class="flex items-center gap-2">
+        <!-- Live Glowing Satellite Lock Pill -->
+        <div id="gps-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/15 backdrop-blur-md border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold tracking-tight">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/>
+          </svg>
           <span class="relative flex h-2 w-2">
             <span id="gps-dot-ping" class="gps-pulse absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
             <span id="gps-dot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
@@ -171,70 +243,81 @@
           <span id="gps-status-text">Locking GPS</span>
         </div>
 
-        <!-- Theme Toggle Button -->
-        <button id="theme-toggle-btn" aria-label="Toggle Dark Mode" class="w-8 h-8 rounded-xl bento-card flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
-          <svg id="icon-sun" class="w-[17px] h-[17px] hidden dark:block text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          <svg id="icon-moon" class="w-[17px] h-[17px] block dark:hidden text-[#0B1120]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <!-- Circular Glass Theme Toggle Button -->
+        <button id="theme-toggle-btn" aria-label="Toggle Dark Mode" class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-[#0B1120] dark:text-white active:scale-95 transition">
+          <svg id="icon-sun" class="w-[18px] h-[18px] hidden dark:block text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="icon-moon" class="w-[18px] h-[18px] block dark:hidden text-[#0B1120]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
     </header>
 
     <!-- Permission / Error Alert Banner -->
-    <div id="alert-banner" class="hidden mx-3 mt-2 p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-start justify-between gap-2">
+    <div id="alert-banner" class="hidden mx-3.5 mt-2.5 p-3 rounded-2xl bg-rose-500/15 backdrop-blur-md border border-rose-500/35 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-start justify-between gap-2">
       <div class="flex items-start gap-2">
-        <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         <span id="alert-banner-text">GPS signal unavailable. Enable high-accuracy location in browser settings.</span>
       </div>
-      <button id="alert-banner-close" class="text-xs font-extrabold px-1.5 py-0.5 rounded bg-rose-500/20">✕</button>
+      <button id="alert-banner-close" class="w-6 h-6 rounded-lg bg-rose-500/20 flex items-center justify-center shrink-0" aria-label="Close Alert">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
 
     <!-- Floating Toast -->
-    <div id="toast-box" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 max-w-[390px] w-[90%]">
-      <div id="toast-content" class="bg-[#0B1120] dark:bg-white text-white dark:text-[#0B1120] text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-xl text-center border border-white/10">
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 max-w-[390px] w-[90%]">
+      <div id="toast-content" class="bg-[#0B1120]/95 dark:bg-white/95 backdrop-blur-xl text-white dark:text-[#0B1120] text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-2xl text-center border border-white/15">
         Saved locally
       </div>
     </div>
 
-    <!-- MAIN CONTENT SCROLL AREA -->
-    <main class="main-safe-bottom flex-1 px-3 pt-2.5 space-y-2.5">
+    <!-- MAIN CONTENT SCROLL AREA (Generous 14px outer margins & 12px grid gap) -->
+    <main class="main-safe-bottom flex-1 px-[14px] pt-3 space-y-3">
 
       <!-- ========================================================= -->
-      <!-- TAB 1: RUN (ZERO-SCROLL ABOVE-THE-FOLD BENTO COCKPIT)      -->
+      <!-- TAB 1: RUN (GLASSMORPHISM BENTO TELEMETRY DASHBOARD)        -->
       <!-- ========================================================= -->
-      <section id="tab-run" class="tab-panel active space-y-2.5">
+      <section id="tab-run" class="tab-panel active space-y-3">
 
-        <!-- 1. Compact Exam Goal Card + Balanced 2-Column Quick Toggles -->
-        <div class="bento-card px-3.5 py-2.5 rounded-2xl space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
+        <!-- 2. Compact Glass Goal & Quick-Controls Card -->
+        <div class="glass-card p-3.5 rounded-3xl space-y-2.5">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="active-goal-badge" class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-[#00C853]/15 dark:bg-[#00F57A]/15 text-[#009940] dark:text-[#00F57A]">EXAM MODE</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 max-w-[145px]">
-                  <svg class="w-3 h-3 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+                <span id="active-goal-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-[#00C853]/15 dark:bg-[#00F57A]/15 text-[#008A38] dark:text-[#00F57A] border border-[#00C853]/25">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  EXAM MODE
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/70 dark:bg-white/[0.07] text-slate-700 dark:text-slate-300 border border-slate-900/[0.06] dark:border-white/[0.08] max-w-[165px]">
+                  <svg class="w-3.5 h-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M3 17h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2Z"/><path d="M4 17V9.5a2.5 2.5 0 0 1 4.2-1.8l2.3 2.1c1.3 1.2 3 1.9 4.8 1.9H18a3 3 0 0 1 3 3V17"/>
+                  </svg>
                   <span id="active-shoe-pill" class="truncate">Primary Running Trainer</span>
                 </span>
               </div>
-              <h2 id="active-goal-title" class="text-[13px] font-extrabold truncate mt-1 text-[#0B1120] dark:text-white">UP Police — 4.8 km in 25:00</h2>
-              <p id="active-goal-sub" class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Req: 11.52 km/h • Pace: 5:12 /km</p>
+              <!-- Untruncated 2-line wrapping Goal Title -->
+              <h2 id="active-goal-title" class="text-[13.5px] font-extrabold leading-snug line-clamp-2 mt-1.5 text-[#0B1120] dark:text-white">
+                UP Police Constable PET — 4.80 km in 25:00
+              </h2>
+              <p id="active-goal-sub" class="text-[10.5px] text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
+                Req: 11.52 km/h • Pace: 5:12 /km
+              </p>
             </div>
-            <button onclick="switchTab('drills')" class="shrink-0 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 dark:bg-white/[0.07] dark:hover:bg-white/[0.12] border border-slate-900/[0.06] dark:border-white/[0.08] text-[11px] font-extrabold text-[#0B1120] dark:text-white active:scale-95 transition">
-              Change
+            <button onclick="switchTab('drills')" class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-2xl bg-white/80 hover:bg-white dark:bg-white/[0.08] dark:hover:bg-white/[0.14] border border-white dark:border-white/10 shadow-sm text-[11px] font-extrabold text-[#0B1120] dark:text-white inline-flex items-center gap-1 active:scale-95 transition">
+              <svg class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              Edit
             </button>
           </div>
 
-          <!-- Clean Balanced 2-Column Quick-Toggle Grid (Zero Empty Pills, Uniform 18px SVGs) -->
-          <div class="pt-2 border-t border-slate-900/[0.06] dark:border-white/[0.07] grid grid-cols-2 gap-2 text-[11px]">
-            <button id="btn-toggle-voice" class="min-h-[36px] py-1.5 px-2.5 rounded-xl font-extrabold bg-[#00C853]/12 dark:bg-[#00F57A]/15 text-[#008A38] dark:text-[#00F57A] border border-[#00C853]/30 dark:border-[#00F57A]/30 flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-              <svg id="voice-icon-svg" class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <!-- Balanced 2-Column Glass Quick-Toggle Pills -->
+          <div class="pt-2.5 border-t border-slate-900/[0.06] dark:border-white/[0.08] grid grid-cols-2 gap-2 text-[11px]">
+            <button id="btn-toggle-voice" class="min-h-[38px] py-1.5 px-2.5 rounded-2xl font-extrabold bg-[#00C853]/15 dark:bg-[#00F57A]/15 text-[#008A38] dark:text-[#00F57A] border border-[#00C853]/30 dark:border-[#00F57A]/30 flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <svg id="voice-icon-svg" class="w-4 h-4 shrink-0 voice-active-wave" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M2 10v4"/><path d="M6 6v12"/><path d="M10 3v18"/><path d="M14 8v8"/><path d="M18 5v14"/><path d="M22 10v4"/>
               </svg>
               <span id="voice-label-text" class="truncate">AI Voice Coach: ON</span>
             </button>
 
-            <button onclick="switchTab('drills')" id="ghost-status-chip" class="min-h-[36px] py-1.5 px-2.5 rounded-xl font-bold bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-              <svg class="w-[16px] h-[16px] shrink-0 text-[#2563EB] dark:text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <button onclick="switchTab('drills')" id="ghost-status-chip" class="min-h-[38px] py-1.5 px-2.5 rounded-2xl font-bold bg-white/65 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border border-white dark:border-white/[0.09] flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <svg class="w-4 h-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                 <path d="M9 10h.01"/><path d="M15 10h.01"/>
                 <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>
               </svg>
@@ -244,151 +327,225 @@
         </div>
 
         <!-- Live HIIT Interval Banner (Visible only when HIIT Drill is active) -->
-        <div id="hiit-live-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-between shadow-md">
-          <div>
-            <div class="text-[9px] font-black uppercase tracking-wider">HIIT INTERVAL DRILL</div>
-            <div id="hiit-phase-label" class="text-xs font-black">ROUND 1/8 • SPRINT</div>
+        <div id="hiit-live-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-between shadow-lg">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <div>
+              <div class="text-[9px] font-black uppercase tracking-wider">HIIT INTERVAL DRILL</div>
+              <div id="hiit-phase-label" class="text-xs font-black">ROUND 1/8 • SPRINT</div>
+            </div>
           </div>
           <div id="hiit-phase-timer" class="font-mono text-xl font-black tabular-nums">01:00</div>
         </div>
 
-        <!-- 2. Sleek Slim Target Pacer Bar -->
-        <div class="px-3.5 py-2.5 rounded-2xl bg-[#0F172A] text-white dark:bg-[#111827] border border-slate-800 dark:border-white/[0.09] space-y-1.5 shadow-sm">
-          <div class="flex items-center justify-between text-xs gap-1">
-            <span class="text-slate-400 font-extrabold uppercase tracking-wider text-[9px] flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#00F57A]"></span>
-              Target Pacer
-            </span>
-            <span id="pacing-delta-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/10 text-slate-200">Ready to Start</span>
+        <!-- 3. Hero Telemetry Cockpit (Smoked Obsidian Dark-Glass Centerpiece Card) -->
+        <div class="hero-obsidian-glass p-4 rounded-3xl text-white relative overflow-hidden space-y-3">
+          <!-- Subtle Top-Right Telemetry Tag -->
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-extrabold uppercase tracking-[0.16em] text-slate-400">Live Distance &amp; Clock</span>
+            <span id="live-gps-acc-tag" class="font-mono font-extrabold text-[#00F57A] bg-[#00F57A]/10 border border-[#00F57A]/25 px-2 py-0.5 rounded-full">±--m</span>
           </div>
-          <!-- Animated Gradient Progress Bar -->
-          <div class="w-full h-2 bg-slate-800/90 dark:bg-black/60 rounded-full overflow-hidden">
-            <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-[#00C853] to-[#00F57A] transition-all duration-300 rounded-full" style="width: 0%"></div>
-          </div>
-          <div class="flex justify-between text-[10px] font-mono text-slate-300">
-            <span id="goal-progress-left">0% Complete</span>
-            <span id="goal-progress-right">Target: 4,800 m</span>
-          </div>
-          <!-- Ghost Pacer Live Delta Row -->
-          <div id="ghost-live-row" class="hidden pt-1 border-t border-white/10 flex items-center justify-between text-[10px]">
-            <span class="text-slate-400 font-bold inline-flex items-center gap-1">
-              <svg class="w-3.5 h-3.5 text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
-              vs. Ghost Record:
-            </span>
-            <span id="ghost-delta-text" class="font-mono font-extrabold text-[#00F57A]">Even (0m)</span>
-          </div>
-        </div>
 
-        <!-- 3. Hero Distance (0.00 KM + Pills) & Drift-Free Stopwatch Bento Card -->
-        <div class="bento-card px-3.5 py-3 rounded-3xl text-center relative overflow-hidden space-y-2">
-          <!-- Hero Kilometer Display -->
-          <div>
-            <div class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-400">Total Distance Covered</div>
-            <div class="mt-0.5 flex items-baseline justify-center gap-1.5 leading-none">
-              <span id="live-dist-km" style="font-size: clamp(3rem, 11vw, 3.8rem);" class="font-mono font-black tracking-tight tabular-nums text-[#0B1120] dark:text-white leading-none">0.00</span>
-              <span class="text-base font-black uppercase tracking-wider text-[#00C853] dark:text-[#00F57A]">KM</span>
+          <!-- Massive Distance Readout -->
+          <div class="text-center">
+            <div class="flex items-baseline justify-center gap-1.5 leading-none">
+              <span id="live-dist-km" style="font-size: clamp(3.1rem, 12vw, 3.9rem);" class="font-mono font-black tracking-tight tabular-nums text-white drop-shadow-[0_0_24px_rgba(0,245,122,0.22)] leading-none">0.00</span>
+              <span class="text-lg font-black uppercase tracking-wider text-[#00F57A]">KM</span>
             </div>
-            <!-- Sleek High-Contrast Meters & Track Lap Pills -->
-            <div class="mt-1.5 flex items-center justify-center gap-2 flex-wrap">
-              <span id="live-dist-m" class="px-2.5 py-0.5 rounded-full bg-[#0B1120] text-white dark:bg-[#00F57A]/15 dark:text-[#00F57A] border border-slate-900 dark:border-[#00F57A]/30 font-mono text-[11px] font-black tabular-nums tracking-wide">
+
+            <!-- Crisp Glass Pills for Meters & Dynamic Track Laps -->
+            <div class="mt-2.5 flex items-center justify-center gap-2 flex-wrap">
+              <span id="live-dist-m" class="px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 font-mono text-[11px] font-black tabular-nums tracking-wide text-white">
                 0 M
               </span>
-              <span id="live-track-lap" class="px-2.5 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#60A5FA] border border-[#2563EB]/20 font-mono text-[11px] font-extrabold tabular-nums">
-                400m Lap 1
+              <span id="live-track-lap" class="px-3 py-1 rounded-full bg-[#3B82F6]/20 border border-[#3B82F6]/35 font-mono text-[11px] font-extrabold tabular-nums text-blue-200">
+                Lap 1 / 12 (400m)
               </span>
             </div>
           </div>
 
-          <!-- Hairline Divider + Sharp Drift-Free Stopwatch -->
-          <div class="pt-2 border-t border-slate-900/[0.06] dark:border-white/[0.07]">
-            <div class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-400">Drift-Free Stopwatch</div>
-            <div id="live-timer" class="font-mono text-[26px] sm:text-3xl font-black tracking-tight tabular-nums text-[#0B1120] dark:text-white mt-0.5 leading-tight">
-              00:00:00<span class="text-base text-[#00C853] dark:text-[#00F57A]">.0</span>
+          <!-- High-Precision Stopwatch -->
+          <div class="pt-2.5 border-t border-white/10 text-center">
+            <div class="text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-400">Drift-Free Stopwatch</div>
+            <div id="live-timer" class="font-mono text-[28px] sm:text-[32px] font-black tracking-tight tabular-nums text-white mt-0.5 leading-tight">
+              00:00:00<span class="text-lg text-[#00F57A]">.0</span>
+            </div>
+          </div>
+
+          <!-- Integrated Live Pacer & ETA Footer Strip inside Hero Card -->
+          <div class="p-2.5 rounded-2xl bg-white/[0.05] border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 text-[10px]">
+              <span id="goal-progress-left" class="font-mono font-extrabold text-slate-200">0% Complete</span>
+              <span id="hero-est-finish" class="font-mono font-bold text-slate-300">Est: --:--</span>
+              <span id="pacing-delta-badge" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-white/10 text-slate-200">On Pace</span>
+            </div>
+            <!-- Slim Animated Progress Bar -->
+            <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden">
+              <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-[#00C853] to-[#00F57A] transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400">
+              <span>Target Pacer</span>
+              <span id="goal-progress-right">Target: 4,800 m</span>
+            </div>
+            <!-- Ghost Pacer Live Delta Row -->
+            <div id="ghost-live-row" class="hidden pt-1 border-t border-white/10 flex items-center justify-between text-[10px]">
+              <span class="text-slate-300 font-bold inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+                vs. Ghost Record:
+              </span>
+              <span id="ghost-delta-text" class="font-mono font-extrabold text-[#00F57A]">Even (0m)</span>
             </div>
           </div>
         </div>
 
-        <!-- 4. Speed & Pace Bento Row (2 Equal Elevated Cards) -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <!-- Left Card: Live Speed with Gradient Semi-Circular Gauge -->
-          <div class="bento-card px-3 py-2.5 rounded-2xl flex flex-col items-center justify-between">
+        <!-- 4. Hero "Live Speed" Showcase + Pace/Cadence Bento Row (2-Column Glass Grid) -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Left Card: Multi-Color Gradient Radial Arc Speedometer Gauge -->
+          <div class="glass-card p-3 rounded-3xl flex flex-col items-center justify-between">
             <div class="w-full flex items-center justify-between">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Live Speed</span>
-              <span id="speed-zone-pill" class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-500 dark:text-slate-300">IDLE</span>
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Speed</span>
+              <span id="speed-zone-pill" class="text-[9px] font-black px-2 py-0.5 rounded-full bg-slate-900/[0.06] dark:bg-white/[0.1] text-slate-600 dark:text-slate-300">IDLE</span>
             </div>
-            <div class="relative w-28 h-14 mt-1 flex items-end justify-center">
-              <svg viewBox="0 0 120 65" class="w-full h-full overflow-visible">
+
+            <div class="relative w-32 h-[74px] mt-1 flex items-end justify-center">
+              <svg viewBox="0 0 140 80" class="w-full h-full overflow-visible">
                 <defs>
-                  <linearGradient id="speedGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#10B981" />
-                    <stop offset="100%" stop-color="#00E676" />
+                  <linearGradient id="speedMultiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2563EB" />
+                    <stop offset="40%" stop-color="#00C853" />
+                    <stop offset="75%" stop-color="#F59E0B" />
+                    <stop offset="100%" stop-color="#EF4444" />
                   </linearGradient>
                 </defs>
-                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" class="text-slate-200/80 dark:text-white/[0.08]" />
-                <path id="speed-gauge-arc" d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="url(#speedGaugeGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157" class="transition-all duration-300" />
+                <!-- Base Track Arc (Radius 56, Center 70,70, Length = PI*56 ≈ 175.9) -->
+                <path d="M 14 70 A 56 56 0 0 1 126 70" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" class="text-slate-900/[0.08] dark:text-white/[0.1]" />
+                <!-- Scale Ticks (0, 5, 10, 15, 20, 25+ km/h) -->
+                <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-slate-400/70 dark:text-slate-500">
+                  <line x1="14" y1="70" x2="20" y2="70" />
+                  <line x1="25" y1="37" x2="30" y2="41" />
+                  <line x1="53" y1="17" x2="55" y2="23" />
+                  <line x1="87" y1="17" x2="85" y2="23" />
+                  <line x1="115" y1="37" x2="110" y2="41" />
+                  <line x1="126" y1="70" x2="120" y2="70" />
+                </g>
+                <!-- Multi-Color Gradient Active Speed Arc -->
+                <path id="speed-gauge-arc" d="M 14 70 A 56 56 0 0 1 126 70" fill="none" stroke="url(#speedMultiGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="176" class="transition-all duration-300" />
+                <!-- Glowing Active Tip Dot -->
+                <circle id="speed-gauge-dot" cx="14" cy="70" r="5" fill="#FFFFFF" stroke="#00C853" stroke-width="3" class="transition-all duration-300 drop-shadow" />
               </svg>
               <div class="absolute bottom-0 text-center">
-                <span id="live-speed" class="font-mono text-xl font-black tabular-nums leading-none text-[#0B1120] dark:text-white">0.0</span>
-                <span class="block text-[8px] font-extrabold text-slate-400 uppercase tracking-wider">KM/H</span>
+                <span id="live-speed" class="font-mono text-2xl font-black tabular-nums leading-none text-[#0B1120] dark:text-white">0.0</span>
+                <span class="block text-[8.5px] font-extrabold text-slate-400 uppercase tracking-widest mt-0.5">KM/H</span>
               </div>
             </div>
           </div>
 
-          <!-- Right Card: Pace & Cadence -->
-          <div class="bento-card px-3 py-2.5 rounded-2xl flex flex-col justify-between">
+          <!-- Right Card: Pace, Target & Cadence Stack -->
+          <div class="glass-card p-3 rounded-3xl flex flex-col justify-between space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Pace &amp; Cadence</span>
-              <span id="live-gps-acc-tag" class="font-mono text-[10px] font-extrabold text-[#00C853] dark:text-[#00F57A]">±--m</span>
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pace &amp; Rhythm</span>
+              <svg class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
-            <div class="my-auto pt-1">
-              <div id="live-pace" class="font-mono text-xl font-black tabular-nums text-[#0B1120] dark:text-white leading-tight">--:-- <span class="text-[10px] font-bold text-slate-400">/km</span></div>
-              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-1.5 pt-1 border-t border-slate-900/[0.05] dark:border-white/[0.06] flex items-center justify-between gap-1">
-                <span class="inline-flex items-center gap-1">
-                  <svg class="w-3 h-3 text-[#2563EB] dark:text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                  <strong id="live-cadence" class="font-mono text-[#0B1120] dark:text-slate-200">0</strong> spm
-                </span>
-                <span>Stride <strong id="live-stride" class="font-mono text-[#0B1120] dark:text-slate-200">0.00</strong>m</span>
+
+            <div class="space-y-1.5 my-auto">
+              <!-- Current Pace -->
+              <div class="flex items-baseline justify-between">
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Current</span>
+                <div id="live-pace" class="font-mono text-base font-black tabular-nums text-[#0B1120] dark:text-white">--:-- <span class="text-[9px] font-bold text-slate-400">/km</span></div>
+              </div>
+              <!-- Target Required Pace -->
+              <div class="flex items-baseline justify-between">
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Req Pace</span>
+                <div id="live-req-pace" class="font-mono text-xs font-extrabold tabular-nums text-[#2563EB] dark:text-[#60A5FA]">5:12 <span class="text-[9px] font-semibold">/km</span></div>
               </div>
             </div>
+
+            <!-- Cadence & Stride Footer -->
+            <div class="pt-1.5 border-t border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3 text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <strong id="live-cadence" class="font-mono text-[#0B1120] dark:text-slate-200">0</strong> spm
+              </span>
+              <span>Stride <strong id="live-stride" class="font-mono text-[#0B1120] dark:text-slate-200">0.00</strong>m</span>
+            </div>
           </div>
         </div>
 
-        <!-- 5. 3-Column Micro-Stats Strip with Top Accent Highlights -->
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bento-card px-2 py-2 rounded-2xl text-center relative overflow-hidden">
-            <div class="absolute top-0 inset-x-3 h-[2px] rounded-full bg-[#00C853] dark:bg-[#00F57A]"></div>
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Avg Speed</div>
-            <div id="live-avg-speed" class="font-mono text-xs font-black tabular-nums mt-0.5 text-[#0B1120] dark:text-white">0.0 <span class="text-[9px] font-semibold text-slate-400">km/h</span></div>
+        <!-- 5. 4-Tile Glass Micro-Telemetry Grid (2x2 Balanced Cards) -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Tile 1: AVG SPEED -->
+          <div class="glass-card p-3 rounded-2xl relative overflow-hidden">
+            <div class="absolute top-0 inset-x-4 h-[2.5px] rounded-full bg-[#00C853] dark:bg-[#00F57A]"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg Speed</span>
+              <svg class="w-3.5 h-3.5 text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div id="live-avg-speed" class="font-mono text-sm font-black tabular-nums mt-1 text-[#0B1120] dark:text-white">0.0 <span class="text-[10px] font-semibold text-slate-400">km/h</span></div>
           </div>
-          <div class="bento-card px-2 py-2 rounded-2xl text-center relative overflow-hidden">
-            <div class="absolute top-0 inset-x-3 h-[2px] rounded-full bg-[#2563EB] dark:bg-[#3B82F6]"></div>
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Peak Speed</div>
-            <div id="live-max-speed" class="font-mono text-xs font-black tabular-nums mt-0.5 text-[#0B1120] dark:text-white">0.0 <span class="text-[9px] font-semibold text-slate-400">km/h</span></div>
+
+          <!-- Tile 2: PEAK SPEED -->
+          <div class="glass-card p-3 rounded-2xl relative overflow-hidden">
+            <div class="absolute top-0 inset-x-4 h-[2.5px] rounded-full bg-[#2563EB] dark:bg-[#3B82F6]"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peak Speed</span>
+              <svg class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            </div>
+            <div id="live-max-speed" class="font-mono text-sm font-black tabular-nums mt-1 text-[#0B1120] dark:text-white">0.0 <span class="text-[10px] font-semibold text-slate-400">km/h</span></div>
           </div>
-          <div class="bento-card px-2 py-2 rounded-2xl text-center relative overflow-hidden">
-            <div class="absolute top-0 inset-x-3 h-[2px] rounded-full bg-amber-500"></div>
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Calories</div>
-            <div id="live-calories" class="font-mono text-xs font-black tabular-nums mt-0.5 text-[#0B1120] dark:text-white">0 <span class="text-[9px] font-semibold text-slate-400">kcal</span></div>
+
+          <!-- Tile 3: REMAINING DISTANCE & LAPS -->
+          <div class="glass-card p-3 rounded-2xl relative overflow-hidden">
+            <div class="absolute top-0 inset-x-4 h-[2.5px] rounded-full bg-indigo-500"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Remaining</span>
+              <svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            </div>
+            <div id="live-remaining-stats" class="font-mono text-xs font-black tabular-nums mt-1 text-[#0B1120] dark:text-white">4800 m <span class="text-[10px] font-semibold text-slate-400">• 12 Laps</span></div>
+          </div>
+
+          <!-- Tile 4: BURN & HYDRATION -->
+          <div class="glass-card p-3 rounded-2xl relative overflow-hidden">
+            <div class="absolute top-0 inset-x-4 h-[2.5px] rounded-full bg-amber-500"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Burn &amp; Water</span>
+              <div class="flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+            </div>
+            <div id="live-calories" class="font-mono text-xs font-black tabular-nums mt-1 text-[#0B1120] dark:text-white">0 kcal <span class="text-[10px] font-semibold text-slate-400">• 0 ml</span></div>
           </div>
         </div>
 
-        <!-- 6. Tactile 54px Hero CTA & Active Run Controls -->
-        <div class="pt-0.5">
-          <!-- Idle State -->
+        <!-- 6. Live AI Coach Visual Ticker & Tactile 56px Hero CTA -->
+        <div class="space-y-2.5">
+          <!-- Slim Glass AI Coach Visual Banner -->
+          <div class="glass-card px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-[#00C853]/15 dark:bg-[#00F57A]/15 text-[#008A38] dark:text-[#00F57A] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M2 10v4"/><path d="M6 6v12"/><path d="M10 3v18"/><path d="M14 8v8"/><path d="M18 5v14"/><path d="M22 10v4"/>
+              </svg>
+            </div>
+            <p id="ai-coach-visual-ticker" class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-snug line-clamp-2">
+              Coach Ready: Maintain 11.52 km/h to qualify UP Police PET.
+            </p>
+          </div>
+
+          <!-- Idle State CTA -->
           <div id="controls-idle" class="flex gap-2">
-            <button id="btn-start-run" class="cta-emerald-gradient flex-1 min-h-[54px] rounded-2xl active:scale-[0.98] text-white font-black text-[15px] tracking-wide flex items-center justify-center gap-2 transition">
+            <button id="btn-start-run" class="cta-emerald-gradient flex-1 min-h-[56px] rounded-[18px] active:scale-[0.98] text-white font-black text-[15px] tracking-wide flex items-center justify-center gap-2.5 transition">
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               START GPS RUN
             </button>
           </div>
 
-          <!-- Running State -->
+          <!-- Running State Controls -->
           <div id="controls-running" class="hidden grid grid-cols-2 gap-2.5">
-            <button id="btn-pause-run" class="min-h-[54px] rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 active:scale-[0.98] text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition">
+            <button id="btn-pause-run" class="min-h-[56px] rounded-[18px] bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 active:scale-[0.98] text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition">
               <svg class="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
               PAUSE
             </button>
-            <button id="btn-hold-finish-running" class="relative overflow-hidden min-h-[54px] rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black text-sm tracking-wide shadow-lg shadow-rose-600/25 flex items-center justify-center select-none">
+            <button id="btn-hold-finish-running" class="relative overflow-hidden min-h-[56px] rounded-[18px] bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black text-sm tracking-wide shadow-lg shadow-rose-600/25 flex items-center justify-center select-none">
               <span id="hold-fill-running" class="absolute inset-0 bg-rose-950 origin-left scale-x-0 transition-transform duration-75"></span>
               <span class="relative z-10 flex items-center gap-1.5">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
@@ -397,13 +554,13 @@
             </button>
           </div>
 
-          <!-- Paused State -->
+          <!-- Paused State Controls -->
           <div id="controls-paused" class="hidden grid grid-cols-2 gap-2.5">
-            <button id="btn-resume-run" class="cta-emerald-gradient min-h-[54px] rounded-2xl active:scale-[0.98] text-white font-black text-sm tracking-wide flex items-center justify-center gap-2 transition">
+            <button id="btn-resume-run" class="cta-emerald-gradient min-h-[56px] rounded-[18px] active:scale-[0.98] text-white font-black text-sm tracking-wide flex items-center justify-center gap-2 transition">
               <svg class="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               RESUME
             </button>
-            <button id="btn-hold-finish-paused" class="relative overflow-hidden min-h-[54px] rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black text-sm tracking-wide shadow-lg shadow-rose-600/25 flex items-center justify-center select-none">
+            <button id="btn-hold-finish-paused" class="relative overflow-hidden min-h-[56px] rounded-[18px] bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black text-sm tracking-wide shadow-lg shadow-rose-600/25 flex items-center justify-center select-none">
               <span id="hold-fill-paused" class="absolute inset-0 bg-rose-950 origin-left scale-x-0 transition-transform duration-75"></span>
               <span class="relative z-10 flex items-center gap-1.5">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
@@ -414,12 +571,12 @@
         </div>
 
         <!-- Live 400m Ground Track Lap Splits Box -->
-        <div id="live-splits-box" class="hidden bento-card p-3 rounded-2xl space-y-1.5">
+        <div id="live-splits-box" class="hidden glass-card p-3.5 rounded-3xl space-y-1.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">400m Ground Track Laps</h3>
+            <h3 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">400m Ground Track Laps</h3>
             <span id="live-splits-badge" class="text-[10px] font-mono font-extrabold text-[#00C853] dark:text-[#00F57A]">0 Laps</span>
           </div>
-          <div id="live-splits-list" class="max-h-32 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.06] text-xs font-mono"></div>
+          <div id="live-splits-list" class="max-h-32 overflow-y-auto divide-y divide-slate-900/[0.06] dark:divide-white/[0.07] text-xs font-mono"></div>
         </div>
       </section>
 
@@ -432,29 +589,29 @@
             <h2 class="text-base font-black tracking-tight text-[#0B1120] dark:text-white">Verified Proof Camera</h2>
             <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Burns live or saved telemetry onto photo &amp; video</p>
           </div>
-          <button id="btn-switch-camera" class="min-h-[44px] px-3.5 py-2 rounded-xl bento-card text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
-            <svg class="w-[18px] h-[18px] text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
+          <button id="btn-switch-camera" class="min-h-[44px] px-3.5 py-2 rounded-2xl glass-card text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+            <svg class="w-[18px] h-[18px] text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
             Flip Cam
           </button>
         </div>
 
         <!-- 3 Selectable Live HUD Templates -->
         <div class="grid grid-cols-3 gap-2">
-          <button data-hud-style="glass" class="hud-style-btn min-h-[44px] py-2 px-1.5 rounded-xl text-[11px] font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10 text-[#008A38] dark:text-[#00F57A] transition">
+          <button data-hud-style="glass" class="hud-style-btn min-h-[44px] py-2 px-1.5 rounded-2xl text-[11px] font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] backdrop-blur-md transition">
             Minimal Glass
           </button>
-          <button data-hud-style="stamp" class="hud-style-btn min-h-[44px] py-2 px-1.5 rounded-xl text-[11px] font-extrabold bento-card text-slate-600 dark:text-slate-300 transition">
+          <button data-hud-style="stamp" class="hud-style-btn min-h-[44px] py-2 px-1.5 rounded-2xl text-[11px] font-extrabold glass-card text-slate-600 dark:text-slate-300 transition">
             Exam Stamp
           </button>
-          <button data-hud-style="ticker" class="hud-style-btn min-h-[44px] py-2 px-1.5 rounded-xl text-[11px] font-extrabold bento-card text-slate-600 dark:text-slate-300 transition">
+          <button data-hud-style="ticker" class="hud-style-btn min-h-[44px] py-2 px-1.5 rounded-2xl text-[11px] font-extrabold glass-card text-slate-600 dark:text-slate-300 transition">
             Sports Ticker
           </button>
         </div>
 
         <!-- Data Source Selector -->
-        <div class="bento-card flex items-center justify-between px-3.5 py-2 rounded-2xl text-xs">
+        <div class="glass-card flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs">
           <span class="font-bold text-slate-600 dark:text-slate-300">Overlay Telemetry:</span>
-          <select id="camera-stats-source" class="bg-slate-100 dark:bg-white/[0.08] border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1.5 font-extrabold text-xs focus:outline-none">
+          <select id="camera-stats-source" class="bg-white/75 dark:bg-white/[0.08] border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1.5 font-extrabold text-xs focus:outline-none">
             <option value="auto">Auto (Live or Latest Run)</option>
             <option value="live">Current Live Session</option>
             <option value="latest">Latest Saved Run</option>
@@ -462,7 +619,7 @@
         </div>
 
         <!-- Camera Compositing Canvas Viewport -->
-        <div class="relative w-full aspect-[3/4] rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 shadow-xl">
+        <div class="relative w-full aspect-[3/4] rounded-3xl overflow-hidden bg-slate-950 border border-white/20 shadow-2xl">
           <video id="camera-video" autoplay playsinline muted class="hidden"></video>
           <canvas id="camera-canvas" class="w-full h-full object-cover block"></canvas>
 
@@ -473,9 +630,9 @@
           </div>
 
           <!-- Camera Activation Fallback -->
-          <div id="camera-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#090D16]/95 text-white">
-            <div class="w-12 h-12 rounded-2xl bg-white/[0.07] border border-white/10 flex items-center justify-center mb-3">
-              <svg class="w-6 h-6 text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <div id="camera-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#060A12]/90 backdrop-blur-xl text-white">
+            <div class="w-14 h-14 rounded-3xl bg-white/[0.08] border border-white/15 flex items-center justify-center mb-3">
+              <svg class="w-7 h-7 text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </div>
             <p class="text-sm font-extrabold">HUD Camera Ready</p>
             <p id="camera-fallback-msg" class="text-xs text-slate-400 mt-1">Enable camera &amp; microphone to capture verified run photos and videos.</p>
@@ -487,28 +644,28 @@
 
         <!-- Photo & Video Capture Buttons -->
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-capture-photo" class="min-h-[52px] rounded-2xl bg-[#0B1120] dark:bg-white text-white dark:text-[#0B1120] font-black text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
-            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <button id="btn-capture-photo" class="min-h-[52px] rounded-2xl bg-[#0B1120] dark:bg-white text-white dark:text-[#0B1120] font-black text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             CAPTURE PHOTO
           </button>
-          <button id="btn-record-video" class="min-h-[52px] rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-rose-600/20 active:scale-95 transition">
+          <button id="btn-record-video" class="min-h-[52px] rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 active:scale-95 transition">
             <span id="record-btn-dot" class="w-3 h-3 rounded-full bg-white"></span>
             <span id="record-btn-label">RECORD VIDEO</span>
           </button>
         </div>
 
         <!-- Captured Media Output Card -->
-        <div id="captured-media-card" class="hidden bento-card p-3.5 rounded-2xl space-y-2.5">
+        <div id="captured-media-card" class="hidden glass-card p-3.5 rounded-3xl space-y-2.5">
           <div class="flex items-center justify-between">
             <span id="captured-media-title" class="text-xs font-extrabold text-[#00C853] dark:text-[#00F57A]">Captured Proof Ready</span>
-            <button id="btn-close-captured" class="text-xs font-bold text-slate-400 px-2 py-1">Dismiss</button>
+            <button id="btn-close-captured" class="text-xs font-bold text-slate-500 px-2 py-1">Dismiss</button>
           </div>
-          <div id="captured-preview-container" class="rounded-xl overflow-hidden bg-black max-h-60 flex items-center justify-center"></div>
+          <div id="captured-preview-container" class="rounded-2xl overflow-hidden bg-black max-h-60 flex items-center justify-center"></div>
           <div class="grid grid-cols-2 gap-2">
-            <a id="btn-download-media" download="runningpro-proof.png" class="cta-emerald-gradient min-h-[48px] flex items-center justify-center rounded-xl text-white text-xs font-black active:scale-95 transition">
+            <a id="btn-download-media" download="runningpro-proof.png" class="cta-emerald-gradient min-h-[48px] flex items-center justify-center rounded-2xl text-white text-xs font-black active:scale-95 transition">
               Save to Device
             </a>
-            <button id="btn-share-media" class="min-h-[48px] rounded-xl bg-[#0B1120] dark:bg-white/10 text-white text-xs font-extrabold shadow active:scale-95 transition">
+            <button id="btn-share-media" class="min-h-[48px] rounded-2xl bg-[#0B1120] dark:bg-white/10 text-white text-xs font-extrabold shadow active:scale-95 transition">
               Share Proof
             </button>
           </div>
@@ -521,11 +678,14 @@
       <section id="tab-analytics" class="tab-panel space-y-3.5">
 
         <!-- Personal Bests & Streak Calendar Card -->
-        <div class="p-3.5 rounded-3xl bg-[#0F172A] text-white dark:bg-[#111827] border border-slate-800 dark:border-white/[0.08] space-y-3 shadow-md">
+        <div class="hero-obsidian-glass p-4 rounded-3xl text-white space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-black uppercase tracking-wider text-[#00F57A]">Personal Bests &amp; Streak</h2>
+            <h2 class="text-xs font-black uppercase tracking-wider text-[#00F57A] inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              Personal Bests &amp; Streak
+            </h2>
             <span id="pb-streak-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold">
-              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
               0 Day Streak
             </span>
           </div>
@@ -534,19 +694,19 @@
           <div id="streak-calendar-strip" class="grid grid-cols-7 gap-1.5 text-center"></div>
 
           <div class="grid grid-cols-2 gap-2 text-left">
-            <div class="p-2.5 rounded-2xl bg-white/[0.05] border border-white/[0.06]">
+            <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
               <div class="text-[10px] text-slate-400 font-semibold">Best 1600m (Army)</div>
               <div id="pb-1600m" class="font-mono text-sm font-black text-white mt-0.5">--:--</div>
             </div>
-            <div class="p-2.5 rounded-2xl bg-white/[0.05] border border-white/[0.06]">
+            <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
               <div class="text-[10px] text-slate-400 font-semibold">Best 5.0 km (SSC)</div>
               <div id="pb-5km" class="font-mono text-sm font-black text-white mt-0.5">--:--</div>
             </div>
-            <div class="p-2.5 rounded-2xl bg-white/[0.05] border border-white/[0.06]">
+            <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
               <div class="text-[10px] text-slate-400 font-semibold">Longest Distance</div>
               <div id="pb-longest" class="font-mono text-sm font-black text-[#00F57A] mt-0.5">0.00 km</div>
             </div>
-            <div class="p-2.5 rounded-2xl bg-white/[0.05] border border-white/[0.06]">
+            <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
               <div class="text-[10px] text-slate-400 font-semibold">Peak Avg Speed</div>
               <div id="pb-speed" class="font-mono text-sm font-black text-[#00F57A] mt-0.5">0.0 km/h</div>
             </div>
@@ -554,28 +714,28 @@
         </div>
 
         <!-- Weekly Mileage Bar Chart -->
-        <div class="bento-card p-3.5 rounded-2xl space-y-2">
+        <div class="glass-card p-3.5 rounded-3xl space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Weekly Mileage (Last 7 Days)</h3>
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Weekly Mileage (Last 7 Days)</h3>
             <span id="weekly-total-km" class="font-mono text-xs font-black text-[#00C853] dark:text-[#00F57A]">0.00 km</span>
           </div>
           <canvas id="weekly-bar-canvas" class="w-full h-28 block"></canvas>
         </div>
 
         <!-- Running Shoe Mileage Tracker -->
-        <div class="bento-card p-3.5 rounded-2xl space-y-2.5">
+        <div class="glass-card p-3.5 rounded-3xl space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 17h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2Z"/><path d="M4 17V9.5a2.5 2.5 0 0 1 4.2-1.8l2.3 2.1c1.3 1.2 3 1.9 4.8 1.9H18a3 3 0 0 1 3 3V17"/></svg>
               Running Shoe Mileage
             </h3>
-            <button id="btn-toggle-add-shoe" class="px-2.5 py-1 rounded-lg bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">+ Add Shoe</button>
+            <button id="btn-toggle-add-shoe" class="px-2.5 py-1 rounded-xl bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">+ Add Shoe</button>
           </div>
 
           <div id="add-shoe-form" class="hidden space-y-2 pt-1">
             <div class="flex gap-2">
-              <input id="new-shoe-name" type="text" placeholder="e.g. Nike Pegasus / Sega Marathon" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-bold" />
-              <input id="new-shoe-limit" type="number" value="600" min="100" max="2000" class="w-20 px-2.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" title="Max KM Limit" />
+              <input id="new-shoe-name" type="text" placeholder="e.g. Nike Pegasus / Sega Marathon" class="flex-1 px-3 py-2.5 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-bold" />
+              <input id="new-shoe-limit" type="number" value="600" min="100" max="2000" class="w-20 px-2.5 py-2.5 rounded-xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" title="Max KM Limit" />
             </div>
             <button id="btn-save-shoe" class="w-full min-h-[44px] rounded-xl bg-[#0B1120] dark:bg-[#00F57A] text-white dark:text-[#090D16] text-xs font-black">Save Shoe Profile</button>
           </div>
@@ -585,12 +745,12 @@
 
         <!-- History Search & Filter -->
         <div class="space-y-2">
-          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Run History Log</h3>
-          <input id="history-search" type="text" placeholder="Search runs by exam, date, or status..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-2xl bento-card text-xs font-semibold focus:outline-none focus:border-[#00C853]" />
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Run History Log</h3>
+          <input id="history-search" type="text" placeholder="Search runs by exam, date, or status..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-2xl glass-card text-xs font-semibold focus:outline-none focus:border-[#00C853]" />
           <div class="flex gap-2 overflow-x-auto pb-1">
-            <button data-filter="all" class="history-filter-btn min-h-[38px] px-3.5 rounded-xl text-xs font-extrabold bg-[#0B1120] text-white dark:bg-[#00F57A] dark:text-[#090D16] shrink-0">All Runs</button>
-            <button data-filter="exam" class="history-filter-btn min-h-[38px] px-3.5 rounded-xl text-xs font-bold bento-card text-slate-600 dark:text-slate-300 shrink-0">Exam Modes</button>
-            <button data-filter="passed" class="history-filter-btn min-h-[38px] px-3.5 rounded-xl text-xs font-bold bento-card text-slate-600 dark:text-slate-300 shrink-0">Qualified</button>
+            <button data-filter="all" class="history-filter-btn min-h-[38px] px-3.5 rounded-2xl text-xs font-extrabold bg-[#0B1120] text-white dark:bg-[#00F57A] dark:text-[#090D16] shrink-0">All Runs</button>
+            <button data-filter="exam" class="history-filter-btn min-h-[38px] px-3.5 rounded-2xl text-xs font-bold glass-card text-slate-600 dark:text-slate-300 shrink-0">Exam Modes</button>
+            <button data-filter="passed" class="history-filter-btn min-h-[38px] px-3.5 rounded-2xl text-xs font-bold glass-card text-slate-600 dark:text-slate-300 shrink-0">Qualified</button>
           </div>
         </div>
 
@@ -598,23 +758,23 @@
         <div id="history-list" class="space-y-2"></div>
 
         <!-- Local JSON Backup & Storage Manager -->
-        <div class="bento-card p-3.5 rounded-2xl space-y-2.5">
+        <div class="glass-card p-3.5 rounded-3xl space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">IndexedDB Backup</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">IndexedDB Backup</span>
             <span id="storage-run-count" class="text-[11px] font-mono font-bold text-slate-500">0 Runs Stored</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-export-json" class="min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
-              <svg class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <button id="btn-export-json" class="min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.07] border border-white dark:border-white/10 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <svg class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Export JSON
             </button>
-            <label class="min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
-              <svg class="w-4 h-4 text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <label class="min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.07] border border-white dark:border-white/10 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+              <svg class="w-4 h-4 text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               Import JSON
               <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
             </label>
           </div>
-          <button id="btn-clear-all-history" class="w-full min-h-[46px] rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-extrabold active:scale-95 transition">
+          <button id="btn-clear-all-history" class="w-full min-h-[46px] rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-extrabold active:scale-95 transition">
             Clear All Local History
           </button>
         </div>
@@ -629,69 +789,69 @@
         <div class="space-y-2">
           <h2 class="text-base font-black tracking-tight text-[#0B1120] dark:text-white">Exam Standards &amp; Custom Goals</h2>
           <div class="grid grid-cols-1 gap-2">
-            <button onclick="applyPreset('exam', 'UP Police Constable PET', 4800, 1500)" class="bento-card min-h-[54px] p-3 rounded-2xl flex items-center justify-between text-left active:scale-[0.99] transition">
+            <button onclick="applyPreset('exam', 'UP Police Constable PET', 4800, 1500)" class="glass-card min-h-[56px] p-3.5 rounded-2xl flex items-center justify-between text-left active:scale-[0.99] transition">
               <div>
                 <div class="text-xs font-extrabold text-[#0B1120] dark:text-white">UP Police Constable PET</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">4.8 km in 25:00 • Req: 11.52 km/h</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">Apply</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">Apply</span>
             </button>
 
-            <button onclick="applyPreset('exam', 'SSC GD Constable PET', 5000, 1440)" class="bento-card min-h-[54px] p-3 rounded-2xl flex items-center justify-between text-left active:scale-[0.99] transition">
+            <button onclick="applyPreset('exam', 'SSC GD Constable PET', 5000, 1440)" class="glass-card min-h-[56px] p-3.5 rounded-2xl flex items-center justify-between text-left active:scale-[0.99] transition">
               <div>
                 <div class="text-xs font-extrabold text-[#0B1120] dark:text-white">SSC GD Constable PET</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">5.0 km in 24:00 • Req: 12.50 km/h</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">Apply</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">Apply</span>
             </button>
 
-            <button onclick="applyPreset('exam', 'Army / Agniveer 1600m', 1600, 330)" class="bento-card min-h-[54px] p-3 rounded-2xl flex items-center justify-between text-left active:scale-[0.99] transition">
+            <button onclick="applyPreset('exam', 'Army / Agniveer 1600m', 1600, 330)" class="glass-card min-h-[56px] p-3.5 rounded-2xl flex items-center justify-between text-left active:scale-[0.99] transition">
               <div>
                 <div class="text-xs font-extrabold text-[#0B1120] dark:text-white">Army / Agniveer Group-I</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">1600m (4 Laps) in 5:30 • Req: 17.45 km/h</div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">Apply</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] text-[11px] font-extrabold">Apply</span>
             </button>
           </div>
         </div>
 
         <!-- 2. 4-Mode Custom Target Builder -->
-        <div class="bento-card p-3.5 rounded-2xl space-y-3">
-          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">4-Mode Custom Target Setup</h3>
+        <div class="glass-card p-3.5 rounded-3xl space-y-3">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">4-Mode Custom Target Setup</h3>
           <div class="grid grid-cols-2 gap-2">
-            <button data-goal-mode="exam" class="goal-mode-btn min-h-[46px] px-2 rounded-xl text-xs font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10 text-[#008A38] dark:text-[#00F57A]">
+            <button data-goal-mode="exam" class="goal-mode-btn min-h-[46px] px-2 rounded-2xl text-xs font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10 text-[#008A38] dark:text-[#00F57A]">
               1. Distance + Time
             </button>
-            <button data-goal-mode="distance" class="goal-mode-btn min-h-[46px] px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04]">
+            <button data-goal-mode="distance" class="goal-mode-btn min-h-[46px] px-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04]">
               2. Distance Only
             </button>
-            <button data-goal-mode="time" class="goal-mode-btn min-h-[46px] px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04]">
+            <button data-goal-mode="time" class="goal-mode-btn min-h-[46px] px-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04]">
               3. Time Only
             </button>
-            <button data-goal-mode="free" class="goal-mode-btn min-h-[46px] px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04]">
+            <button data-goal-mode="free" class="goal-mode-btn min-h-[46px] px-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04]">
               4. Free Open Run
             </button>
           </div>
 
-          <input id="custom-goal-name" type="text" value="Custom Exam Trial" class="w-full min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-bold" placeholder="Target Name" />
+          <input id="custom-goal-name" type="text" value="Custom Exam Trial" class="w-full min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-bold" placeholder="Target Name" />
 
           <div id="custom-distance-group">
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Distance (Meters)</label>
-            <input id="custom-goal-meters" type="number" min="100" step="100" value="4800" class="w-full min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-sm font-bold" />
+            <input id="custom-goal-meters" type="number" min="100" step="100" value="4800" class="w-full min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-sm font-bold" />
           </div>
 
           <div id="custom-time-group" class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Minutes</label>
-              <input id="custom-goal-mins" type="number" min="0" max="300" value="25" class="w-full min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-sm font-bold" />
+              <input id="custom-goal-mins" type="number" min="0" max="300" value="25" class="w-full min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-sm font-bold" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Seconds</label>
-              <input id="custom-goal-secs" type="number" min="0" max="59" value="0" class="w-full min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-sm font-bold" />
+              <input id="custom-goal-secs" type="number" min="0" max="59" value="0" class="w-full min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-sm font-bold" />
             </div>
           </div>
 
-          <div id="custom-calc-preview" class="p-2.5 rounded-xl bg-[#00C853]/10 border border-[#00C853]/30 text-xs font-bold text-[#008A38] dark:text-[#00F57A]">
+          <div id="custom-calc-preview" class="p-2.5 rounded-2xl bg-[#00C853]/12 border border-[#00C853]/30 text-xs font-bold text-[#008A38] dark:text-[#00F57A]">
             Required Speed: 11.52 km/h • Pace: 5:12 min/km
           </div>
 
@@ -701,59 +861,59 @@
         </div>
 
         <!-- 3. Ghost Pacer Mode Selector -->
-        <div class="bento-card p-3.5 rounded-2xl space-y-2.5">
+        <div class="glass-card p-3.5 rounded-3xl space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
               Ghost Pacer Mode
             </h3>
-            <span id="ghost-active-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-500">DISABLED</span>
+            <span id="ghost-active-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-500">DISABLED</span>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">Race against a locally saved past run to compare live meters ahead or behind.</p>
-          <select id="ghost-run-select" class="w-full min-h-[46px] px-3 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-bold">
+          <select id="ghost-run-select" class="w-full min-h-[46px] px-3 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-xs font-bold">
             <option value="">-- No Ghost Pacer Selected --</option>
           </select>
         </div>
 
         <!-- 4. Interval / HIIT Sprint Trainer -->
-        <div class="bento-card p-3.5 rounded-2xl space-y-2.5">
+        <div class="glass-card p-3.5 rounded-3xl space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               Interval / HIIT Sprint Trainer
             </h3>
-            <span id="hiit-status-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-500">OFF</span>
+            <span id="hiit-status-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-500">OFF</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="block text-[10px] font-bold text-slate-400 mb-1">Sprint (sec)</label>
-              <input id="hiit-sprint-sec" type="number" min="10" max="600" value="60" class="w-full min-h-[46px] px-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" />
+              <input id="hiit-sprint-sec" type="number" min="10" max="600" value="60" class="w-full min-h-[46px] px-2.5 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" />
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-400 mb-1">Rest (sec)</label>
-              <input id="hiit-rest-sec" type="number" min="5" max="300" value="30" class="w-full min-h-[46px] px-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" />
+              <input id="hiit-rest-sec" type="number" min="5" max="300" value="30" class="w-full min-h-[46px] px-2.5 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" />
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-400 mb-1">Rounds</label>
-              <input id="hiit-rounds" type="number" min="1" max="30" value="8" class="w-full min-h-[46px] px-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" />
+              <input id="hiit-rounds" type="number" min="1" max="30" value="8" class="w-full min-h-[46px] px-2.5 rounded-2xl bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 font-mono text-xs font-bold" />
             </div>
           </div>
-          <button id="btn-toggle-hiit" class="w-full min-h-[48px] rounded-xl bg-amber-500 text-slate-950 font-black text-xs shadow active:scale-95 transition">
+          <button id="btn-toggle-hiit" class="w-full min-h-[48px] rounded-2xl bg-amber-500 text-slate-950 font-black text-xs shadow active:scale-95 transition">
             ACTIVATE HIIT INTERVALS ON RUN TAB
           </button>
         </div>
 
         <!-- 5. Pre-Run Warm-up & Post-Run Stretching Guided Timer -->
-        <div class="p-3.5 rounded-3xl bg-[#0F172A] text-white dark:bg-[#111827] border border-slate-800 dark:border-white/[0.08] space-y-2.5 shadow-md">
+        <div class="hero-obsidian-glass p-4 rounded-3xl text-white space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black uppercase tracking-wider text-[#00F57A] inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               Guided 3-Min Warm-up &amp; Stretch
             </h3>
-            <span id="warmup-mode-label" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-slate-300">Pre-Run Dynamic</span>
+            <span id="warmup-mode-label" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-white/10 text-slate-300">Pre-Run Dynamic</span>
           </div>
 
-          <div class="p-3 rounded-2xl bg-white/[0.06] flex items-center justify-between">
+          <div class="p-3 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-between">
             <div>
               <div id="warmup-step-name" class="text-xs font-extrabold text-white">1. High Knees &amp; Ankle Rolls</div>
               <div id="warmup-step-sub" class="text-[11px] text-slate-400 mt-0.5">Step 1 of 4 • 45s per drill</div>
@@ -762,9 +922,9 @@
           </div>
 
           <div class="grid grid-cols-3 gap-2">
-            <button id="btn-warmup-start" class="min-h-[46px] rounded-xl bg-[#00C853] text-white text-xs font-extrabold active:scale-95 transition">Start 3m</button>
-            <button id="btn-warmup-switch" class="min-h-[46px] rounded-xl bg-white/10 text-white text-xs font-bold active:scale-95 transition">Switch Mode</button>
-            <button id="btn-warmup-reset" class="min-h-[46px] rounded-xl bg-white/[0.05] border border-white/10 text-slate-300 text-xs font-bold active:scale-95 transition">Reset</button>
+            <button id="btn-warmup-start" class="min-h-[46px] rounded-2xl bg-[#00C853] text-white text-xs font-extrabold active:scale-95 transition">Start 3m</button>
+            <button id="btn-warmup-switch" class="min-h-[46px] rounded-2xl bg-white/10 text-white text-xs font-bold active:scale-95 transition">Switch Mode</button>
+            <button id="btn-warmup-reset" class="min-h-[46px] rounded-2xl bg-white/[0.05] border border-white/10 text-slate-300 text-xs font-bold active:scale-95 transition">Reset</button>
           </div>
         </div>
       </section>
@@ -774,19 +934,21 @@
     <!-- ========================================================= -->
     <!-- OFFICIAL EXAM RESULT CARD & POST-RUN ANALYTICS MODAL      -->
     <!-- ========================================================= -->
-    <div id="summary-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div class="w-full max-w-[430px] max-h-[92dvh] bg-white dark:bg-[#111827] rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/10 flex flex-col overflow-hidden shadow-2xl">
-        <div class="px-4 py-3 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
+    <div id="summary-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-[430px] max-h-[92dvh] bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl rounded-t-3xl sm:rounded-3xl border border-white/60 dark:border-white/15 flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-slate-200/70 dark:border-white/10 flex items-center justify-between">
           <div>
-            <span id="summary-result-pill" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]">QUALIFIED</span>
+            <span id="summary-result-pill" class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]">QUALIFIED</span>
             <h3 id="summary-title" class="text-sm font-black mt-0.5 text-[#0B1120] dark:text-white">Official Exam Scorecard</h3>
           </div>
-          <button id="btn-close-summary" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.08] font-extrabold text-sm flex items-center justify-center">✕</button>
+          <button id="btn-close-summary" class="w-10 h-10 rounded-2xl glass-card font-extrabold text-sm flex items-center justify-center" aria-label="Close Summary">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         <div class="p-4 overflow-y-auto space-y-3.5">
           <!-- Official Exam Result Scorecard Banner -->
-          <div id="exam-scorecard-box" class="p-3.5 rounded-2xl bg-[#0F172A] text-white border border-slate-800 space-y-2">
+          <div id="exam-scorecard-box" class="hero-obsidian-glass p-3.5 rounded-2xl text-white space-y-2">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
               <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">OFFICIAL PET EVALUATION</span>
               <span id="scorecard-verdict" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-[#00F57A] text-[#090D16]">QUALIFIED</span>
@@ -806,45 +968,48 @@
 
           <!-- Core Metrics Grid -->
           <div class="grid grid-cols-2 gap-2">
-            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-white/[0.05]">
+            <div class="glass-card p-3 rounded-2xl">
               <div class="text-[10px] font-bold uppercase text-slate-400">Distance</div>
               <div id="summary-dist" class="font-mono text-base font-black text-[#00C853] dark:text-[#00F57A] mt-0.5">0.00 km</div>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-white/[0.05]">
+            <div class="glass-card p-3 rounded-2xl">
               <div class="text-[10px] font-bold uppercase text-slate-400">Total Time</div>
               <div id="summary-time" class="font-mono text-base font-black mt-0.5">00:00:00</div>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-white/[0.05]">
+            <div class="glass-card p-3 rounded-2xl">
               <div class="text-[10px] font-bold uppercase text-slate-400">Avg / Peak Speed</div>
               <div id="summary-speeds" class="font-mono text-xs font-extrabold mt-0.5">0.0 / 0.0 km/h</div>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-white/[0.05]">
+            <div class="glass-card p-3 rounded-2xl">
               <div class="text-[10px] font-bold uppercase text-slate-400">Hydration Need</div>
               <div id="summary-hydration" class="font-mono text-xs font-extrabold text-[#2563EB] dark:text-[#60A5FA] mt-0.5">350 ml Water</div>
             </div>
           </div>
 
           <!-- Color-Coded GPS Breadcrumb Route Canvas -->
-          <div class="p-3 rounded-2xl bg-[#090D16] text-white border border-slate-800 space-y-1.5">
+          <div class="hero-obsidian-glass p-3 rounded-2xl text-white space-y-1.5">
             <div class="flex items-center justify-between text-[10px]">
-              <span class="font-extrabold uppercase tracking-wider text-slate-400">Kalman GPS Route Map</span>
+              <span class="font-extrabold uppercase tracking-wider text-slate-400 inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Kalman GPS Route Map
+              </span>
               <span class="flex items-center gap-2">
                 <span class="inline-block w-2 h-2 rounded-full bg-[#00F57A]"></span>Fast
                 <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>Mod
                 <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>Slow
               </span>
             </div>
-            <canvas id="summary-route-canvas" class="w-full h-40 rounded-xl bg-slate-900 block"></canvas>
+            <canvas id="summary-route-canvas" class="w-full h-40 rounded-xl bg-slate-900/90 block"></canvas>
           </div>
 
           <!-- Speed vs. Time Line Graph -->
-          <div class="bento-card p-3 rounded-2xl space-y-1.5">
+          <div class="glass-card p-3 rounded-2xl space-y-1.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Speed vs. Time Profile (km/h)</div>
-            <canvas id="summary-speed-canvas" class="w-full h-28 rounded-xl bg-slate-50 dark:bg-[#090D16] block"></canvas>
+            <canvas id="summary-speed-canvas" class="w-full h-28 rounded-xl bg-white/60 dark:bg-[#060A12] block"></canvas>
           </div>
 
           <!-- 400m Track Lap Breakdown -->
-          <div class="bento-card p-3 rounded-2xl space-y-1.5">
+          <div class="glass-card p-3 rounded-2xl space-y-1.5">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">400m Ground Track Lap Splits</div>
             <div id="summary-splits-table" class="divide-y divide-slate-200 dark:divide-white/[0.07] text-xs font-mono"></div>
           </div>
@@ -852,10 +1017,10 @@
           <!-- Action Buttons -->
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button id="btn-summary-to-camera" class="cta-emerald-gradient min-h-[48px] rounded-2xl text-white text-xs font-black active:scale-95 transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               Overlay on Camera
             </button>
-            <button id="btn-delete-summary-run" class="min-h-[48px] rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-extrabold active:scale-95 transition">
+            <button id="btn-delete-summary-run" class="min-h-[48px] rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-extrabold active:scale-95 transition">
               Delete Run
             </button>
           </div>
@@ -864,13 +1029,13 @@
     </div>
 
     <!-- Custom Confirmation Dialog Modal -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-[340px] bg-white dark:bg-[#111827] rounded-3xl p-5 border border-slate-200 dark:border-white/10 shadow-2xl space-y-4">
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] glass-card bg-white/95 dark:bg-[#111827]/95 rounded-3xl p-5 shadow-2xl space-y-4">
         <h3 id="confirm-title" class="text-base font-black text-[#0B1120] dark:text-white">Confirm Action</h3>
         <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Are you sure?</p>
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="confirm-cancel-btn" class="min-h-[48px] rounded-xl bg-slate-100 dark:bg-white/[0.08] text-xs font-extrabold">Cancel</button>
-          <button id="confirm-ok-btn" class="min-h-[48px] rounded-xl bg-rose-600 text-white text-xs font-extrabold">Confirm</button>
+          <button id="confirm-cancel-btn" class="min-h-[48px] rounded-2xl bg-slate-200/80 dark:bg-white/[0.08] text-xs font-extrabold">Cancel</button>
+          <button id="confirm-ok-btn" class="min-h-[48px] rounded-2xl bg-rose-600 text-white text-xs font-extrabold">Confirm</button>
         </div>
       </div>
     </div>
@@ -878,19 +1043,19 @@
     <!-- ========================================================= -->
     <!-- SMART GPS STABILIZATION COUNTDOWN MODAL (10s - 20s LOCK)  -->
     <!-- ========================================================= -->
-    <div id="gps-calibration-modal" class="hidden fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-x-hidden">
-      <div class="w-full max-w-[380px] bg-white dark:bg-[#111827] rounded-3xl p-5 border border-slate-200 dark:border-white/10 shadow-2xl text-center space-y-4">
+    <div id="gps-calibration-modal" class="hidden fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-x-hidden">
+      <div class="w-full max-w-[380px] glass-card bg-white/90 dark:bg-[#0B1120]/90 rounded-3xl p-5 shadow-2xl text-center space-y-4">
         
         <!-- Top Status Chip -->
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-[#00C853] dark:bg-[#00F57A] animate-ping"></span>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/[0.05] dark:bg-white/[0.07] border border-slate-900/[0.08] dark:border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+          <svg class="w-3.5 h-3.5 text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/></svg>
           Pre-Run Satellite Calibration
         </div>
 
         <!-- Animated Circular Progress Ring -->
         <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
           <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-200 dark:text-white/10" />
+            <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-900/[0.08] dark:text-white/10" />
             <circle id="gps-cal-ring" cx="60" cy="60" r="52" fill="none" stroke="#00C853" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" class="transition-all duration-300" />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -908,25 +1073,25 @@
         </div>
 
         <!-- Live Satellite Telemetry Pill -->
-        <div id="gps-cal-telemetry-pill" class="px-3 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2">
+        <div id="gps-cal-telemetry-pill" class="px-3 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2">
           <span id="gps-cal-pill-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
           <span id="gps-cal-pill-text">Searching Satellites...</span>
         </div>
 
         <!-- Edge-Case Error & Retry Box -->
-        <div id="gps-cal-error-box" class="hidden p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold space-y-2.5">
+        <div id="gps-cal-error-box" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold space-y-2.5">
           <p id="gps-cal-error-msg">GPS signal weak or blocked. Move to an open sky area and retry.</p>
-          <button id="btn-gps-cal-retry" class="w-full min-h-[48px] rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow active:scale-95 transition">
+          <button id="btn-gps-cal-retry" class="w-full min-h-[48px] rounded-2xl bg-rose-600 text-white text-xs font-extrabold shadow active:scale-95 transition">
             Retry Satellite Lock
           </button>
         </div>
 
         <!-- Action Buttons inside Popup -->
         <div id="gps-cal-actions" class="grid grid-cols-2 gap-2.5 pt-1">
-          <button id="btn-gps-cal-cancel" class="min-h-[50px] rounded-2xl bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-extrabold active:scale-95 transition">
+          <button id="btn-gps-cal-cancel" class="min-h-[50px] rounded-2xl bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-extrabold active:scale-95 transition">
             Cancel
           </button>
-          <button id="btn-gps-cal-start-now" disabled class="min-h-[50px] rounded-2xl bg-slate-200 dark:bg-white/[0.05] text-slate-400 dark:text-slate-600 text-xs font-extrabold cursor-not-allowed transition">
+          <button id="btn-gps-cal-start-now" disabled class="min-h-[50px] rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] text-slate-400 dark:text-slate-600 text-xs font-extrabold cursor-not-allowed transition">
             Start Now (Locking...)
           </button>
         </div>
@@ -935,26 +1100,26 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- FROSTED GLASS 4-TAB BOTTOM NAVIGATION (SAFE-AREA PADDED)  -->
+    <!-- 7. FLOATING FROSTED GLASS BOTTOM NAVIGATION BAR           -->
     <!-- ========================================================= -->
-    <nav class="bottom-nav-glass fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white/85 dark:bg-[#111827]/85 backdrop-blur-xl border-t border-slate-900/[0.07] dark:border-white/[0.08] px-2 pt-1.5 grid grid-cols-4 gap-1">
-      <button data-tab="run" class="nav-btn min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[#008A38] dark:text-[#00F57A] bg-[#00C853]/12 dark:bg-[#00F57A]/15 font-extrabold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <nav class="bottom-nav-glass fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white/75 dark:bg-[#0B1120]/80 border-t border-white/80 dark:border-white/[0.1] px-2.5 pt-2 grid grid-cols-4 gap-1.5 shadow-[0_-8px_28px_rgba(15,23,42,0.06)]">
+      <button data-tab="run" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[#008A38] dark:text-[#00F57A] bg-[#00C853]/15 dark:bg-[#00F57A]/15 border border-[#00C853]/25 dark:border-[#00F57A]/25 font-extrabold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span class="text-[10px] tracking-wide">Run</span>
       </button>
 
-      <button data-tab="camera" class="nav-btn min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <button data-tab="camera" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         <span class="text-[10px] tracking-wide">Camera</span>
       </button>
 
-      <button data-tab="analytics" class="nav-btn min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <button data-tab="analytics" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span class="text-[10px] tracking-wide">Analytics</span>
       </button>
 
-      <button data-tab="drills" class="nav-btn min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <button data-tab="drills" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
         <span class="text-[10px] tracking-wide">Goals &amp; Drills</span>
       </button>
     </nav>
@@ -1207,7 +1372,15 @@
       }
     }
 
+    function updateCoachVisualTicker(text) {
+      const ticker = document.getElementById('ai-coach-visual-ticker');
+      if (ticker && text) {
+        ticker.textContent = text;
+      }
+    }
+
     function speakCoach(text) {
+      updateCoachVisualTicker(text);
       if (!AppState.voiceEnabled || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
@@ -1397,17 +1570,17 @@
       if (!badge || !dot || !ping || !txt) return;
 
       txt.textContent = label;
-      badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-tight border ';
+      badge.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full backdrop-blur-md text-[10px] font-extrabold tracking-tight border ';
       if (state === 'high') {
-        badge.className += 'bg-[#00C853]/10 dark:bg-[#00F57A]/15 border-[#00C853]/30 dark:border-[#00F57A]/30 text-[#008A38] dark:text-[#00F57A]';
+        badge.className += 'bg-[#00C853]/15 dark:bg-[#00F57A]/15 border-[#00C853]/35 dark:border-[#00F57A]/35 text-[#008A38] dark:text-[#00F57A]';
         dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-[#00C853] dark:bg-[#00F57A]';
         ping.className = 'gps-pulse absolute inline-flex h-full w-full rounded-full bg-[#00C853] dark:bg-[#00F57A] opacity-75';
       } else if (state === 'error') {
-        badge.className += 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400';
+        badge.className += 'bg-rose-500/15 border-rose-500/35 text-rose-700 dark:text-rose-400';
         dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
         ping.className = 'hidden';
       } else {
-        badge.className += 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400';
+        badge.className += 'bg-amber-500/15 border-amber-500/35 text-amber-800 dark:text-amber-300';
         dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
         ping.className = 'gps-pulse absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75';
       }
@@ -1588,7 +1761,7 @@
 
       if (totalSec >= totalDrillSec) {
         banner.classList.remove('hidden');
-        banner.className = 'px-3.5 py-2.5 rounded-2xl bg-[#00C853] text-slate-950 flex items-center justify-between shadow-md';
+        banner.className = 'px-3.5 py-2.5 rounded-2xl bg-[#00C853] text-slate-950 flex items-center justify-between shadow-lg';
         document.getElementById('hiit-phase-label').textContent = 'HIIT WORKOUT COMPLETE!';
         document.getElementById('hiit-phase-timer').textContent = 'DONE';
         return;
@@ -1608,8 +1781,8 @@
       }
 
       banner.className = isSprint
-        ? 'px-3.5 py-2.5 rounded-2xl bg-rose-600 text-white flex items-center justify-between shadow-md'
-        : 'px-3.5 py-2.5 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-between shadow-md';
+        ? 'px-3.5 py-2.5 rounded-2xl bg-rose-600 text-white flex items-center justify-between shadow-lg'
+        : 'px-3.5 py-2.5 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-between shadow-lg';
       document.getElementById('hiit-phase-label').textContent = `ROUND ${roundIdx}/${AppState.hiitTotalRounds} • ${isSprint ? 'SPRINT MAX' : 'RECOVERY JOG'}`;
       document.getElementById('hiit-phase-timer').textContent = formatShortTime(remSec);
     }
@@ -1643,7 +1816,7 @@
       const timerEl = document.getElementById('live-timer');
       if (timerEl) {
         timerEl.innerHTML =
-          `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}<span class="text-base text-[#00C853] dark:text-[#00F57A]">.${tenths}</span>`;
+          `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}<span class="text-lg text-[#00F57A]">.${tenths}</span>`;
       }
 
       const g = AppState.goal;
@@ -1651,29 +1824,41 @@
       const leftTxt = document.getElementById('goal-progress-left');
       const rightTxt = document.getElementById('goal-progress-right');
       const deltaBadge = document.getElementById('pacing-delta-badge');
+      const estFinishEl = document.getElementById('hero-est-finish');
       if (!bar || !leftTxt || !rightTxt || !deltaBadge) return;
+
+      const avgSpeedKmh = totalSec > 2 ? (AppState.totalMeters / 1000) / (totalSec / 3600) : 0;
 
       if (g.mode === 'exam') {
         const pct = Math.min(100, (AppState.totalMeters / g.targetMeters) * 100);
         bar.style.width = `${pct.toFixed(1)}%`;
-        leftTxt.textContent = `${pct.toFixed(0)}% • ${Math.round(AppState.totalMeters)}m`;
+        leftTxt.textContent = `${pct.toFixed(0)}% Complete`;
         const remSec = Math.max(0, g.targetSeconds - totalSec);
         rightTxt.textContent = `Left: ${formatShortTime(remSec)} / ${Math.max(0, Math.round(g.targetMeters - AppState.totalMeters))}m`;
 
+        if (estFinishEl) {
+          if (AppState.status !== 'idle' && avgSpeedKmh > 1.5) {
+            const estTotalSec = (g.targetMeters / 1000) / avgSpeedKmh * 3600;
+            estFinishEl.textContent = `Est: ${formatShortTime(estTotalSec)}`;
+          } else {
+            estFinishEl.textContent = `Est: ${formatShortTime(g.targetSeconds)}`;
+          }
+        }
+
         if (AppState.status === 'idle') {
-          deltaBadge.textContent = 'Ready to Start';
-          deltaBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/10 text-slate-200';
+          deltaBadge.textContent = 'On Pace';
+          deltaBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-white/10 text-slate-200';
         } else {
           const reqMps = g.targetMeters / g.targetSeconds;
           const diffM = AppState.totalMeters - reqMps * totalSec;
           const diffS = reqMps > 0 ? diffM / reqMps : 0;
           if (diffM >= 0) {
-            deltaBadge.textContent = `+${Math.round(diffM)}m (+${Math.abs(diffS).toFixed(0)}s) AHEAD`;
-            deltaBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00F57A]/20 text-[#00F57A]';
+            deltaBadge.textContent = `+${Math.abs(diffS).toFixed(0)}s Ahead`;
+            deltaBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#00F57A]/20 text-[#00F57A]';
             bar.className = 'h-full bg-gradient-to-r from-[#00C853] to-[#00F57A] transition-all duration-300 rounded-full';
           } else {
-            deltaBadge.textContent = `${Math.round(diffM)}m (-${Math.abs(diffS).toFixed(0)}s) BEHIND`;
-            deltaBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-300';
+            deltaBadge.textContent = `-${Math.abs(diffS).toFixed(0)}s Behind`;
+            deltaBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-rose-500/25 text-rose-300';
             bar.className = 'h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-300 rounded-full';
           }
         }
@@ -1681,10 +1866,15 @@
         const pct = Math.min(100, (AppState.totalMeters / g.targetMeters) * 100);
         bar.style.width = `${pct.toFixed(1)}%`;
         bar.className = 'h-full bg-gradient-to-r from-[#00C853] to-[#00F57A] transition-all duration-300 rounded-full';
-        leftTxt.textContent = `${pct.toFixed(0)}% Done`;
+        leftTxt.textContent = `${pct.toFixed(0)}% Complete`;
         rightTxt.textContent = `Left: ${Math.max(0, Math.round(g.targetMeters - AppState.totalMeters))} m`;
+        if (estFinishEl) {
+          estFinishEl.textContent = avgSpeedKmh > 1.5
+            ? `Est: ${formatShortTime(((g.targetMeters / 1000) / avgSpeedKmh) * 3600)}`
+            : 'Est: --:--';
+        }
         deltaBadge.textContent = pct >= 100 ? 'TARGET REACHED!' : 'DISTANCE GOAL';
-        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#00F57A]/20 text-[#00F57A]';
+        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#00F57A]/20 text-[#00F57A]';
       } else if (g.mode === 'time') {
         const pct = Math.min(100, (totalSec / g.targetSeconds) * 100);
         bar.style.width = `${pct.toFixed(1)}%`;
@@ -1692,15 +1882,21 @@
         const remSec = Math.max(0, g.targetSeconds - totalSec);
         leftTxt.textContent = `${pct.toFixed(0)}% Elapsed`;
         rightTxt.textContent = `Countdown: ${formatShortTime(remSec)}`;
+        if (estFinishEl) {
+          estFinishEl.textContent = avgSpeedKmh > 1.5
+            ? `Proj: ${(avgSpeedKmh * (g.targetSeconds / 3600)).toFixed(2)}km`
+            : 'Proj: -- km';
+        }
         deltaBadge.textContent = remSec <= 0 ? 'TIME COMPLETE!' : 'TIME TRIAL';
-        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300';
+        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-amber-500/20 text-amber-300';
       } else {
         bar.style.width = AppState.status !== 'idle' ? '100%' : '0%';
         bar.className = 'h-full bg-gradient-to-r from-[#00C853] to-[#00F57A] transition-all duration-300 rounded-full';
         leftTxt.textContent = 'Open GPS Mode';
         rightTxt.textContent = 'Unlimited';
+        if (estFinishEl) estFinishEl.textContent = 'Est: Open';
         deltaBadge.textContent = 'FREE OPEN RUN';
-        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/10 text-slate-200';
+        deltaBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-white/10 text-slate-200';
       }
     }
 
@@ -1710,7 +1906,9 @@
       const distKm = AppState.totalMeters / 1000;
       const avgSpeedKmh = hrs > 0.0005 ? distKm / hrs : 0;
       const calories = Math.round(distKm * 65);
+      const hydrationMl = Math.round((elapsedMs / 60000) * 14 + distKm * 55);
       const currentLap = Math.floor(AppState.totalMeters / 400) + 1;
+      const g = AppState.goal;
 
       const distKmEl = document.getElementById('live-dist-km');
       const distMEl = document.getElementById('live-dist-m');
@@ -1720,39 +1918,72 @@
       const avgEl = document.getElementById('live-avg-speed');
       const maxEl = document.getElementById('live-max-speed');
       const calEl = document.getElementById('live-calories');
+      const remEl = document.getElementById('live-remaining-stats');
 
       if (distKmEl) distKmEl.textContent = distKm.toFixed(2);
       if (distMEl) distMEl.textContent = `${Math.round(AppState.totalMeters).toLocaleString()} M`;
-      if (lapEl) lapEl.textContent = `400m Lap ${currentLap}`;
-      if (spdEl) spdEl.textContent = AppState.currentSpeedKmh.toFixed(1);
-      if (paceEl) paceEl.innerHTML = `${speedToPace(AppState.currentSpeedKmh)} <span class="text-[10px] font-bold text-slate-400">/km</span>`;
-      if (avgEl) avgEl.innerHTML = `${avgSpeedKmh.toFixed(1)} <span class="text-[9px] font-semibold text-slate-400">km/h</span>`;
-      if (maxEl) maxEl.innerHTML = `${AppState.maxSpeedKmh.toFixed(1)} <span class="text-[9px] font-semibold text-slate-400">km/h</span>`;
-      if (calEl) calEl.innerHTML = `${calories} <span class="text-[9px] font-semibold text-slate-400">kcal</span>`;
 
-      const ratio = Math.min(1, AppState.currentSpeedKmh / 26);
-      const offset = 157 - ratio * 157;
+      if (lapEl) {
+        if ((g.mode === 'exam' || g.mode === 'distance') && g.targetMeters > 0) {
+          const totalLaps = Math.max(1, Math.ceil(g.targetMeters / 400));
+          lapEl.textContent = `Lap ${currentLap} / ${totalLaps} (400m)`;
+        } else {
+          lapEl.textContent = `Lap ${currentLap} (400m)`;
+        }
+      }
+
+      if (remEl) {
+        if ((g.mode === 'exam' || g.mode === 'distance') && g.targetMeters > 0) {
+          const remM = Math.max(0, Math.round(g.targetMeters - AppState.totalMeters));
+          const remLaps = Math.ceil(remM / 400);
+          remEl.innerHTML = `${remM} m <span class="text-[10px] font-semibold text-slate-400">• ${remLaps} ${remLaps === 1 ? 'Lap' : 'Laps'}</span>`;
+        } else if (g.mode === 'time' && g.targetSeconds > 0) {
+          const remS = Math.max(0, g.targetSeconds - elapsedMs / 1000);
+          remEl.innerHTML = `${formatShortTime(remS)} <span class="text-[10px] font-semibold text-slate-400">• Left</span>`;
+        } else {
+          remEl.innerHTML = `Open <span class="text-[10px] font-semibold text-slate-400">• Unlimited</span>`;
+        }
+      }
+
+      if (spdEl) spdEl.textContent = AppState.currentSpeedKmh.toFixed(1);
+      if (paceEl) paceEl.innerHTML = `${speedToPace(AppState.currentSpeedKmh)} <span class="text-[9px] font-bold text-slate-400">/km</span>`;
+      if (avgEl) avgEl.innerHTML = `${avgSpeedKmh.toFixed(1)} <span class="text-[10px] font-semibold text-slate-400">km/h</span>`;
+      if (maxEl) maxEl.innerHTML = `${AppState.maxSpeedKmh.toFixed(1)} <span class="text-[10px] font-semibold text-slate-400">km/h</span>`;
+      if (calEl) calEl.innerHTML = `${calories} kcal <span class="text-[10px] font-semibold text-slate-400">• ${hydrationMl} ml</span>`;
+
+      // Multi-color radial gauge arc & glowing active tip dot (Center 70,70, Radius 56, Length ~176)
+      const ratio = Math.min(1, AppState.currentSpeedKmh / 25);
+      const offset = 176 - ratio * 176;
       const arc = document.getElementById('speed-gauge-arc');
+      const dot = document.getElementById('speed-gauge-dot');
       const pill = document.getElementById('speed-zone-pill');
       if (!arc || !pill) return;
-      arc.style.strokeDashoffset = offset;
+      arc.style.strokeDashoffset = offset.toFixed(1);
+
+      if (dot) {
+        const angleRad = Math.PI * (1 - ratio);
+        const tipX = 70 + 56 * Math.cos(angleRad);
+        const tipY = 70 - 56 * Math.sin(angleRad);
+        dot.setAttribute('cx', tipX.toFixed(1));
+        dot.setAttribute('cy', tipY.toFixed(1));
+        dot.setAttribute('stroke', AppState.currentSpeedKmh >= 15 ? '#EF4444' : AppState.currentSpeedKmh >= 12 ? '#F59E0B' : '#00C853');
+      }
 
       if (AppState.currentSpeedKmh < 1) {
-        arc.setAttribute('stroke', '#94a3b8');
         pill.textContent = 'IDLE';
-        pill.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-500 dark:text-slate-300';
-      } else if (AppState.currentSpeedKmh < 9.5) {
-        arc.setAttribute('stroke', '#2563EB');
-        pill.textContent = 'ACTIVE';
-        pill.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-[#2563EB]/15 text-[#2563EB] dark:text-[#60A5FA]';
-      } else if (AppState.currentSpeedKmh < 14) {
-        arc.setAttribute('stroke', 'url(#speedGaugeGrad)');
+        pill.className = 'text-[9px] font-black px-2 py-0.5 rounded-full bg-slate-900/[0.06] dark:bg-white/[0.1] text-slate-600 dark:text-slate-300';
+      } else if (AppState.currentSpeedKmh < 8) {
+        pill.textContent = 'WARM-UP';
+        pill.className = 'text-[9px] font-black px-2 py-0.5 rounded-full bg-[#2563EB]/15 text-[#2563EB] dark:text-[#60A5FA]';
+      } else if (AppState.currentSpeedKmh < 12) {
+        pill.textContent = 'AEROBIC';
+        pill.className = 'text-[9px] font-black px-2 py-0.5 rounded-full bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]';
+      } else if (AppState.currentSpeedKmh < 15) {
         pill.textContent = 'TEMPO';
-        pill.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]';
+        pill.className = 'text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300';
       } else {
-        arc.setAttribute('stroke', 'url(#speedGaugeGrad)');
         pill.textContent = 'SPRINT';
-        pill.className = 'text-[9px] font-black px-1.5 py-0.5 rounded bg-[#00C853]/20 text-[#008A38] dark:text-[#00F57A]';
+        pill.className = 'text-[9px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400';
       }
     }
 
@@ -1881,7 +2112,7 @@
       if (!pill || !dot || !txt) return;
 
       if (typeof acc !== 'number' || acc <= 0) {
-        pill.className = 'px-3 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2';
+        pill.className = 'px-3 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
         txt.textContent = 'Searching Satellites...';
         return;
@@ -1892,7 +2123,7 @@
         dot.className = 'w-2.5 h-2.5 rounded-full bg-[#00C853] dark:bg-[#00F57A]';
         txt.textContent = `Signal Accuracy: ±${acc}m — Locking Satellites`;
       } else if (acc <= 25) {
-        pill.className = 'px-3 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2';
+        pill.className = 'px-3 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-extrabold flex items-center justify-center gap-2';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
         txt.textContent = `Signal Accuracy: ±${acc}m — Refining Fix`;
       } else {
@@ -1926,7 +2157,7 @@
         startNowBtn.disabled = true;
         startNowBtn.textContent = bestAcc <= 15 ? `Verifying (${Math.max(1, 5 - AppState.calElapsedSec)}s)...` : 'Start Now (Locking...)';
         startNowBtn.className =
-          'min-h-[50px] rounded-2xl bg-slate-200 dark:bg-white/[0.05] text-slate-400 dark:text-slate-600 text-xs font-extrabold cursor-not-allowed transition';
+          'min-h-[50px] rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] text-slate-400 dark:text-slate-600 text-xs font-extrabold cursor-not-allowed transition';
       }
     }
 
@@ -2181,8 +2412,8 @@
       const pill = document.getElementById('summary-result-pill');
       pill.textContent = run.goalStatus;
       pill.className = run.goalPassed
-        ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]'
-        : 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-rose-500/15 text-rose-600 dark:text-rose-400';
+        ? 'px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]'
+        : 'px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-rose-500/15 text-rose-600 dark:text-rose-400';
 
       document.getElementById('summary-title').textContent = run.goalName;
 
@@ -2431,7 +2662,7 @@
       document.getElementById('pb-longest').textContent = `${(longestM / 1000).toFixed(2)} km`;
       document.getElementById('pb-speed').textContent = `${topSpeed.toFixed(1)} km/h`;
       document.getElementById('pb-streak-badge').innerHTML = `
-        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
         ${streak} Day Streak
       `;
 
@@ -2446,7 +2677,7 @@
         stripHtml += `
           <div class="py-1.5 rounded-xl ${active ? 'bg-[#00F57A] text-[#090D16] font-black' : 'bg-white/[0.06] text-slate-400 font-bold'} text-[10px]">
             <div>${dayNames[d.getDay()]}</div>
-            <div class="mt-0.5">${active ? '✓' : d.getDate()}</div>
+            <div class="mt-0.5 flex items-center justify-center">${active ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>' : d.getDate()}</div>
           </div>`;
       }
       stripEl.innerHTML = stripHtml;
@@ -2470,9 +2701,9 @@
           const pct = Math.min(100, (s.km / s.limitKm) * 100);
           const warn = pct >= 85;
           return `
-            <div onclick="selectActiveShoe('${s.id}')" class="p-2.5 rounded-xl border ${isSelected ? 'border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/5' : 'border-slate-200 dark:border-white/10'} cursor-pointer space-y-1.5">
+            <div onclick="selectActiveShoe('${s.id}')" class="p-2.5 rounded-2xl border ${isSelected ? 'border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10' : 'border-slate-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.03]'} cursor-pointer space-y-1.5">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold">${s.name} ${isSelected ? '✓' : ''}</span>
+                <span class="font-extrabold inline-flex items-center gap-1">${s.name} ${isSelected ? '<svg class="w-3.5 h-3.5 text-[#00C853] dark:text-[#00F57A]" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</span>
                 <span class="font-mono text-[11px] font-bold ${warn ? 'text-rose-500' : 'text-slate-500'}">${s.km.toFixed(1)} / ${s.limitKm} km</span>
               </div>
               <div class="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
@@ -2519,7 +2750,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-5 rounded-2xl bento-card border-dashed text-center text-xs text-slate-400">No runs match filter. Start a GPS run or import a JSON backup.</div>`;
+        container.innerHTML = `<div class="p-5 rounded-3xl glass-card border-dashed text-center text-xs text-slate-400">No runs match filter. Start a GPS run or import a JSON backup.</div>`;
         return;
       }
 
@@ -2530,10 +2761,10 @@
             ? 'bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]'
             : 'bg-rose-500/15 text-rose-700 dark:text-rose-400';
           return `
-            <div onclick="openRunById('${r.id}')" class="bento-card p-3 rounded-2xl flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
+            <div onclick="openRunById('${r.id}')" class="glass-card p-3.5 rounded-2xl flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase ${badgeCls}">${r.goalStatus}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase ${badgeCls}">${r.goalStatus}</span>
                   <span class="text-[10px] font-semibold text-slate-400">${dateStr}</span>
                 </div>
                 <div class="text-xs font-extrabold truncate mt-1 text-[#0B1120] dark:text-white">${r.goalName}</div>
@@ -2541,7 +2772,7 @@
                   ${(r.distanceMeters / 1000).toFixed(2)} km • ${formatDuration(r.durationMs)} • ${r.avgSpeedKmh.toFixed(1)} km/h
                 </div>
               </div>
-              <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
             </div>`;
         })
         .join('');
@@ -2957,8 +3188,8 @@
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === name;
         btn.className = active
-          ? 'nav-btn min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[#008A38] dark:text-[#00F57A] bg-[#00C853]/12 dark:bg-[#00F57A]/15 font-extrabold transition'
-          : 'nav-btn min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition';
+          ? 'nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[#008A38] dark:text-[#00F57A] bg-[#00C853]/15 dark:bg-[#00F57A]/15 border border-[#00C853]/25 dark:border-[#00F57A]/25 font-extrabold transition'
+          : 'nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-bold transition';
       });
 
       if (name === 'camera' && !AppState.cameraStream) startCameraFeed();
@@ -2970,27 +3201,38 @@
       const badge = document.getElementById('active-goal-badge');
       const title = document.getElementById('active-goal-title');
       const sub = document.getElementById('active-goal-sub');
+      const reqPaceEl = document.getElementById('live-req-pace');
       if (!badge || !title || !sub) return;
 
       if (g.mode === 'exam') {
-        badge.textContent = 'EXAM MODE';
+        badge.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> EXAM MODE`;
         const reqSpd = (g.targetMeters / 1000) / (g.targetSeconds / 3600);
+        const paceStr = speedToPace(reqSpd);
         title.textContent = `${g.name} — ${(g.targetMeters / 1000).toFixed(2)} km in ${formatShortTime(g.targetSeconds)}`;
-        sub.textContent = `Req: ${reqSpd.toFixed(2)} km/h • Pace: ${speedToPace(reqSpd)} /km`;
+        sub.textContent = `Req: ${reqSpd.toFixed(2)} km/h • Pace: ${paceStr} /km`;
+        if (reqPaceEl) reqPaceEl.innerHTML = `${paceStr} <span class="text-[9px] font-semibold">/km</span>`;
+        updateCoachVisualTicker(`Coach Ready: Maintain ${reqSpd.toFixed(2)} km/h to pass ${g.name}.`);
       } else if (g.mode === 'distance') {
-        badge.textContent = 'DISTANCE GOAL';
+        badge.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> DISTANCE GOAL`;
         title.textContent = `${g.name} — ${(g.targetMeters / 1000).toFixed(2)} km`;
         sub.textContent = `Target: ${g.targetMeters} meters (Open Time)`;
+        if (reqPaceEl) reqPaceEl.innerHTML = `Open <span class="text-[9px] font-semibold">/km</span>`;
+        updateCoachVisualTicker(`Coach Ready: ${(g.targetMeters / 1000).toFixed(2)} km distance target armed.`);
       } else if (g.mode === 'time') {
-        badge.textContent = 'TIME GOAL';
+        badge.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> TIME GOAL`;
         title.textContent = `${g.name} — ${formatShortTime(g.targetSeconds)} mins`;
         sub.textContent = `Maximum Distance in ${formatShortTime(g.targetSeconds)}`;
+        if (reqPaceEl) reqPaceEl.innerHTML = `Max <span class="text-[9px] font-semibold">/km</span>`;
+        updateCoachVisualTicker(`Coach Ready: ${formatShortTime(g.targetSeconds)} timed endurance trial.`);
       } else {
-        badge.textContent = 'FREE RUN';
+        badge.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> FREE RUN`;
         title.textContent = g.name || 'Open Free Run';
         sub.textContent = 'Unlimited distance & time GPS tracking';
+        if (reqPaceEl) reqPaceEl.innerHTML = `5:00 <span class="text-[9px] font-semibold">/km</span>`;
+        updateCoachVisualTicker('Coach Ready: Open GPS tracking mode active.');
       }
       updateTimerAndPacerUI(getElapsedMs());
+      updateTelemetryUI();
     }
 
     window.applyPreset = function(mode, name, targetMeters, targetSeconds) {
@@ -3061,18 +3303,23 @@
     function updateToggleChips() {
       const vBtn = document.getElementById('btn-toggle-voice');
       const vLabel = document.getElementById('voice-label-text');
+      const vIcon = document.getElementById('voice-icon-svg');
       if (!vBtn || !vLabel) return;
       vLabel.textContent = AppState.voiceEnabled ? 'AI Voice Coach: ON' : 'AI Voice Coach: OFF';
+      if (vIcon) {
+        if (AppState.voiceEnabled) vIcon.classList.add('voice-active-wave');
+        else vIcon.classList.remove('voice-active-wave');
+      }
       vBtn.className = AppState.voiceEnabled
-        ? 'min-h-[36px] py-1.5 px-2.5 rounded-xl font-extrabold bg-[#00C853]/12 dark:bg-[#00F57A]/15 text-[#008A38] dark:text-[#00F57A] border border-[#00C853]/30 dark:border-[#00F57A]/30 flex items-center justify-center gap-1.5 active:scale-[0.98] transition'
-        : 'min-h-[36px] py-1.5 px-2.5 rounded-xl font-bold bg-slate-100 dark:bg-white/[0.06] text-slate-500 border border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-1.5 active:scale-[0.98] transition';
+        ? 'min-h-[38px] py-1.5 px-2.5 rounded-2xl font-extrabold bg-[#00C853]/15 dark:bg-[#00F57A]/15 text-[#008A38] dark:text-[#00F57A] border border-[#00C853]/30 dark:border-[#00F57A]/30 flex items-center justify-center gap-1.5 active:scale-[0.98] transition'
+        : 'min-h-[38px] py-1.5 px-2.5 rounded-2xl font-bold bg-white/65 dark:bg-white/[0.06] text-slate-500 border border-white dark:border-white/[0.09] flex items-center justify-center gap-1.5 active:scale-[0.98] transition';
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
       if (Prefs.getTheme() === 'dark') {
         document.documentElement.classList.add('dark');
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', '#090D16');
+        if (metaTheme) metaTheme.setAttribute('content', '#060A12');
       }
       updateToggleChips();
 
@@ -3092,7 +3339,7 @@
         const isDark = document.documentElement.classList.toggle('dark');
         Prefs.setTheme(isDark ? 'dark' : 'light');
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090D16' : '#F4F6FA');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#060A12' : '#E2E8F0');
       });
 
       document.getElementById('btn-toggle-voice').addEventListener('click', () => {
@@ -3135,8 +3382,8 @@
           document.querySelectorAll('.goal-mode-btn').forEach((b) => {
             const act = b.dataset.goalMode === selectedCustomMode;
             b.className = act
-              ? 'goal-mode-btn min-h-[46px] px-2 rounded-xl text-xs font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10 text-[#008A38] dark:text-[#00F57A]'
-              : 'goal-mode-btn min-h-[46px] px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04]';
+              ? 'goal-mode-btn min-h-[46px] px-2 rounded-2xl text-xs font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10 text-[#008A38] dark:text-[#00F57A]'
+              : 'goal-mode-btn min-h-[46px] px-2 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04]';
           });
           document.getElementById('custom-distance-group').style.display =
             selectedCustomMode === 'exam' || selectedCustomMode === 'distance' ? 'block' : 'none';
@@ -3170,12 +3417,12 @@
         const chipText = document.getElementById('ghost-chip-text');
         if (AppState.ghostRun) {
           badge.textContent = 'ACTIVE';
-          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]';
+          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A]';
           if (chipText) chipText.textContent = 'Ghost Pacer: ON';
           showToast(`Ghost Pacer Set: ${AppState.ghostRun.goalName}`);
         } else {
           badge.textContent = 'DISABLED';
-          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-500';
+          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-500';
           if (chipText) chipText.textContent = 'Ghost Pacer: OFF';
         }
       });
@@ -3190,13 +3437,13 @@
         const btn = document.getElementById('btn-toggle-hiit');
         if (AppState.hiitActive) {
           badge.textContent = `${AppState.hiitSprintSec}s/${AppState.hiitRestSec}s x${AppState.hiitTotalRounds}`;
-          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300';
+          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-300';
           btn.textContent = 'DISABLE HIIT INTERVALS';
           switchTab('run');
           showToast('HIIT Sprint Trainer Armed');
         } else {
           badge.textContent = 'OFF';
-          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-500';
+          badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.08] text-slate-500';
           btn.textContent = 'ACTIVATE HIIT INTERVALS ON RUN TAB';
           document.getElementById('hiit-live-banner').classList.add('hidden');
         }
@@ -3238,8 +3485,8 @@
           document.querySelectorAll('.hud-style-btn').forEach((b) => {
             const act = b.dataset.hudStyle === AppState.hudStyle;
             b.className = act
-              ? 'hud-style-btn min-h-[44px] py-2 px-1.5 rounded-xl text-[11px] font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/10 text-[#008A38] dark:text-[#00F57A] transition'
-              : 'hud-style-btn min-h-[44px] py-2 px-1.5 rounded-xl text-[11px] font-extrabold bento-card text-slate-600 dark:text-slate-300 transition';
+              ? 'hud-style-btn min-h-[44px] py-2 px-1.5 rounded-2xl text-[11px] font-extrabold border-2 border-[#00C853] dark:border-[#00F57A] bg-[#00C853]/15 text-[#008A38] dark:text-[#00F57A] backdrop-blur-md transition'
+              : 'hud-style-btn min-h-[44px] py-2 px-1.5 rounded-2xl text-[11px] font-extrabold glass-card text-slate-600 dark:text-slate-300 transition';
           });
         });
       });
@@ -3270,8 +3517,8 @@
           document.querySelectorAll('.history-filter-btn').forEach((b) => {
             const act = b.dataset.filter === AppState.historyFilter;
             b.className = act
-              ? 'history-filter-btn min-h-[38px] px-3.5 rounded-xl text-xs font-extrabold bg-[#0B1120] text-white dark:bg-[#00F57A] dark:text-[#090D16] shrink-0'
-              : 'history-filter-btn min-h-[38px] px-3.5 rounded-xl text-xs font-bold bento-card text-slate-600 dark:text-slate-300 shrink-0';
+              ? 'history-filter-btn min-h-[38px] px-3.5 rounded-2xl text-xs font-extrabold bg-[#0B1120] text-white dark:bg-[#00F57A] dark:text-[#090D16] shrink-0'
+              : 'history-filter-btn min-h-[38px] px-3.5 rounded-2xl text-xs font-bold glass-card text-slate-600 dark:text-slate-300 shrink-0';
           });
           renderHistoryList();
         });
