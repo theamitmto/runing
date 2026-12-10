@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>CadencePro — Student Physical Exam & GPS Run Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            athletic: {
+              green: '#10b981',
+              amber: '#f59e0b',
+              crimson: '#ef4444',
+              navy: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom scrollbar for clean mobile view */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    /* Hold-to-finish button progress ring / fill */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .gps-pulse {
+      animation: pulse-ring 2s infinite;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Main Mobile Shell (Centered on Desktop, 100% width on Mobile up to 430px) -->
+  <div id="app-shell" class="mx-auto min-h-screen max-w-[430px] bg-white dark:bg-slate-900 shadow-2xl flex flex-col relative overflow-x-hidden border-x border-slate-200/80 dark:border-slate-800">
+
+    <!-- Top Fixed Header -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 flex items-center justify-center font-black text-base shadow-sm">
+          CP
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight leading-none">CADENCE<span class="text-emerald-600 dark:text-emerald-400">PRO</span></h1>
+          <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wider uppercase mt-0.5">Offline Exam Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- GPS Status Badge -->
+        <div id="gps-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-[11px] font-bold">
+          <span class="relative flex h-2 w-2">
+            <span id="gps-dot-ping" class="gps-pulse absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+            <span id="gps-dot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          </span>
+          <span id="gps-status-text">Searching</span>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle-btn" aria-label="Toggle Dark Mode" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 active:scale-95 transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Permission / Alert Banner -->
+    <div id="alert-banner" class="hidden mx-3 mt-3 p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-medium flex items-start justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <svg class="w-4 h-4 shrink-0 mt-0.5 text-red-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="alert-banner-text">GPS signal unavailable. Enable high-accuracy location in browser settings.</span>
+      </div>
+      <button id="alert-banner-close" class="text-xs font-bold px-1.5 py-0.5 rounded bg-red-500/20">✕</button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 max-w-[390px] w-[90%]">
+      <div id="toast-content" class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold px-4 py-3 rounded-2xl shadow-xl text-center">
+        Saved locally
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT SCROLL AREA -->
+    <main class="flex-1 pb-24 px-4 pt-3 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: RUN TRACKER                                        -->
+      <!-- ========================================================= -->
+      <section id="tab-run" class="tab-panel active space-y-3.5">
+
+        <!-- Active Goal Card -->
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="active-goal-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">EXAM MODE</span>
+              <span id="voice-status-pill" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">🔊 Voice ON</span>
+            </div>
+            <h2 id="active-goal-title" class="text-sm font-extrabold truncate mt-1">UP Police — 4.8 km in 25:00</h2>
+            <p id="active-goal-sub" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Req. Speed: 11.52 km/h • Pace: 5:12 /km</p>
+          </div>
+          <button onclick="switchTab('goals')" class="shrink-0 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold shadow-sm active:scale-95 transition">
+            Change
+          </button>
+        </div>
+
+        <!-- Goal Progress & Target Pacing Bar -->
+        <div id="target-pacing-card" class="p-3.5 rounded-2xl bg-slate-900 text-white dark:bg-slate-800 border border-slate-800 dark:border-slate-700 space-y-2.5 shadow-md">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Target Pacing Status</span>
+            <span id="pacing-delta-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700 text-slate-200">Ready to Start</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 bg-slate-800 dark:bg-slate-950 rounded-full overflow-hidden">
+            <div id="goal-progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-mono text-slate-300">
+            <span id="goal-progress-left">0% Complete</span>
+            <span id="goal-progress-right">Target: 4,800 m</span>
+          </div>
+        </div>
+
+        <!-- Primary Stopwatch Card -->
+        <div class="p-4 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-center relative overflow-hidden">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Elapsed Time</span>
+          <div id="live-timer" class="font-mono text-4xl sm:text-[42px] font-black tracking-tight tabular-nums text-slate-900 dark:text-white mt-1">
+            00:00:00<span class="text-xl text-emerald-600 dark:text-emerald-400">.0</span>
+          </div>
+
+          <!-- Dual Distance Readout -->
+          <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 grid grid-cols-2 divide-x divide-slate-200 dark:divide-slate-700">
+            <div class="px-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Distance (KM)</div>
+              <div id="live-dist-km" class="font-mono text-2xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">0.00</div>
+            </div>
+            <div class="px-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Meters (M)</div>
+              <div id="live-dist-m" class="font-mono text-2xl font-black tabular-nums text-slate-800 dark:text-slate-100 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Speedometer Gauge & Pace Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Visual Speedometer Card -->
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-between">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Speed</span>
+              <span id="speed-zone-pill" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500">IDLE</span>
+            </div>
+            <!-- SVG Semicircle Gauge -->
+            <div class="relative w-32 h-16 mt-1 flex items-end justify-center">
+              <svg viewBox="0 0 120 65" class="w-full h-full overflow-visible">
+                <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" class="text-slate-200 dark:text-slate-700" />
+                <path id="speed-gauge-arc" d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157" class="transition-all duration-300" />
+              </svg>
+              <div class="absolute bottom-0 text-center">
+                <span id="live-speed" class="font-mono text-2xl font-black tabular-nums leading-none">0.0</span>
+                <span class="block text-[9px] font-bold text-slate-400 uppercase">km/h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Pace Card -->
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Current Pace</span>
+              <span class="text-[10px] font-bold text-slate-400">min/km</span>
+            </div>
+            <div class="my-auto py-1">
+              <div id="live-pace" class="font-mono text-2xl font-black tabular-nums text-slate-900 dark:text-white">--:--</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                GPS Acc: <span id="live-gps-acc" class="font-mono font-bold">--</span>m
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Telemetry Row: Avg Speed, Max Speed, Calories -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Avg Speed</div>
+            <div id="live-avg-speed" class="font-mono text-base font-extrabold tabular-nums mt-0.5">0.0 <span class="text-[10px] font-normal">km/h</span></div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Max Speed</div>
+            <div id="live-max-speed" class="font-mono text-base font-extrabold tabular-nums mt-0.5">0.0 <span class="text-[10px] font-normal">km/h</span></div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Calories</div>
+            <div id="live-calories" class="font-mono text-base font-extrabold tabular-nums mt-0.5">0 <span class="text-[10px] font-normal">kcal</span></div>
+          </div>
+        </div>
+
+        <!-- Run Controls (Touch-friendly >= 52px height) -->
+        <div class="pt-1 space-y-2.5">
+          <!-- Idle State: Start Button -->
+          <div id="controls-idle" class="flex gap-2.5">
+            <button id="btn-start-run" class="flex-1 min-h-[56px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-extrabold text-base tracking-wide shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              START GPS RUN
+            </button>
+            <button id="btn-toggle-voice" title="Toggle Voice Coach" class="w-14 min-h-[56px] rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 active:scale-95 transition">
+              <span id="voice-icon" class="text-lg">🔊</span>
+            </button>
+          </div>
+
+          <!-- Running State: Pause + Hold to Finish -->
+          <div id="controls-running" class="hidden grid grid-cols-2 gap-2.5">
+            <button id="btn-pause-run" class="min-h-[56px] rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm tracking-wide shadow-md flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              PAUSE
+            </button>
+            <button id="btn-hold-finish-running" class="relative overflow-hidden min-h-[56px] rounded-2xl bg-rose-600 text-white font-extrabold text-sm tracking-wide shadow-md flex items-center justify-center select-none">
+              <span id="hold-fill-running" class="absolute inset-0 bg-rose-900 origin-left scale-x-0 transition-transform duration-75"></span>
+              <span class="relative z-10 flex items-center gap-1.5">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                HOLD TO FINISH
+              </span>
+            </button>
+          </div>
+
+          <!-- Paused State: Resume + Hold to Finish -->
+          <div id="controls-paused" class="hidden grid grid-cols-2 gap-2.5">
+            <button id="btn-resume-run" class="min-h-[56px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide shadow-md flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              RESUME
+            </button>
+            <button id="btn-hold-finish-paused" class="relative overflow-hidden min-h-[56px] rounded-2xl bg-rose-600 text-white font-extrabold text-sm tracking-wide shadow-md flex items-center justify-center select-none">
+              <span id="hold-fill-paused" class="absolute inset-0 bg-rose-900 origin-left scale-x-0 transition-transform duration-75"></span>
+              <span class="relative z-10 flex items-center gap-1.5">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                HOLD TO FINISH
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Lap Splits Preview (when splits exist) -->
+        <div id="live-splits-box" class="hidden p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Live 400m / 1km Splits</h3>
+            <span id="live-splits-count" class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">0 Laps</span>
+          </div>
+          <div id="live-splits-list" class="max-h-32 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/70 text-xs font-mono"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: CAMERA & LIVE DATA OVERLAY                         -->
+      <!-- ========================================================= -->
+      <section id="tab-camera" class="tab-panel space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold">Verified Run Camera</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Burns live or last saved GPS telemetry onto photo/video</p>
+          </div>
+          <button id="btn-switch-camera" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
+            Flip Cam
+          </button>
+        </div>
+
+        <!-- Overlay Style Selector -->
+        <div class="grid grid-cols-3 gap-2">
+          <button data-hud-style="glass" class="hud-style-btn py-2.5 px-2 rounded-xl text-[11px] font-extrabold border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 transition">
+            Minimal Glass
+          </button>
+          <button data-hud-style="tactical" class="hud-style-btn py-2.5 px-2 rounded-xl text-[11px] font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+            Tactical Exam
+          </button>
+          <button data-hud-style="ticker" class="hud-style-btn py-2.5 px-2 rounded-xl text-[11px] font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+            Sports Ticker
+          </button>
+        </div>
+
+        <!-- Data Source Selector (Live Run vs Last Saved Run) -->
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Overlay Stats Source:</span>
+          <select id="camera-stats-source" class="bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2.5 py-1 font-bold text-xs focus:outline-none">
+            <option value="auto">Auto (Live or Latest Run)</option>
+            <option value="live">Current Live Session</option>
+            <option value="latest">Latest Saved Run</option>
+          </select>
+        </div>
+
+        <!-- Camera Viewport Container -->
+        <div class="relative w-full aspect-[3/4] rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 shadow-xl">
+          <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+          <!-- Real-time Compositing Canvas (Displays video + HUD at 30fps) -->
+          <canvas id="camera-canvas" class="w-full h-full object-cover block"></canvas>
+
+          <!-- Recording Indicator -->
+          <div id="rec-indicator" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow">
+            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span id="rec-timer">REC 00:00</span>
+          </div>
+
+          <!-- Camera Offline Fallback -->
+          <div id="camera-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-900/95 text-white">
+            <div class="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <p class="text-sm font-bold">Camera Preview Ready</p>
+            <p id="camera-fallback-msg" class="text-xs text-slate-400 mt-1">Tap below to enable camera & microphone for HUD overlay capture.</p>
+            <button id="btn-enable-camera" class="mt-4 px-5 py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-lg active:scale-95 transition">
+              Enable Camera
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera Capture Controls -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-capture-photo" class="min-h-[52px] rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            CAPTURE PHOTO
+          </button>
+          <button id="btn-record-video" class="min-h-[52px] rounded-2xl bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
+            <span id="record-btn-dot" class="w-3 h-3 rounded-full bg-white"></span>
+            <span id="record-btn-label">RECORD VIDEO</span>
+          </button>
+        </div>
+
+        <!-- Captured Media Preview Card -->
+        <div id="captured-media-card" class="hidden p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span id="captured-media-title" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Captured Proof Ready</span>
+            <button id="btn-close-captured" class="text-xs font-bold text-slate-400 px-2 py-0.5">Dismiss</button>
+          </div>
+          <div id="captured-preview-container" class="rounded-xl overflow-hidden bg-black max-h-60 flex items-center justify-center"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <a id="btn-download-media" download="cadencepro-run.png" class="py-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold text-center shadow active:scale-95 transition">
+              Save to Device
+            </a>
+            <button id="btn-share-media" class="py-3 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-extrabold text-center shadow active:scale-95 transition">
+              Share Proof
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: HISTORY & ANALYTICS (INDEXEDDB)                    -->
+      <!-- ========================================================= -->
+      <section id="tab-history" class="tab-panel space-y-4">
+
+        <!-- Personal Bests & Streak Summary -->
+        <div class="p-3.5 rounded-2xl bg-slate-900 text-white dark:bg-slate-800 border border-slate-800 dark:border-slate-700 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Personal Bests & Streak</h2>
+            <span id="pb-streak-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold">🔥 0 Day Streak</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-left">
+            <div class="p-2.5 rounded-xl bg-slate-800/90 dark:bg-slate-900/80">
+              <div class="text-[10px] text-slate-400 font-semibold">Best 1600m (Army)</div>
+              <div id="pb-1600m" class="font-mono text-sm font-extrabold text-white mt-0.5">--:--</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/90 dark:bg-slate-900/80">
+              <div class="text-[10px] text-slate-400 font-semibold">Best 5.0 km (SSC)</div>
+              <div id="pb-5km" class="font-mono text-sm font-extrabold text-white mt-0.5">--:--</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/90 dark:bg-slate-900/80">
+              <div class="text-[10px] text-slate-400 font-semibold">Longest Distance</div>
+              <div id="pb-longest" class="font-mono text-sm font-extrabold text-emerald-400 mt-0.5">0.00 km</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-800/90 dark:bg-slate-900/80">
+              <div class="text-[10px] text-slate-400 font-semibold">Highest Avg Speed</div>
+              <div id="pb-speed" class="font-mono text-sm font-extrabold text-emerald-400 mt-0.5">0.0 km/h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="space-y-2">
+          <input id="history-search" type="text" placeholder="Search runs by goal, date, or status..." class="w-full px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:border-emerald-500" />
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button data-filter="all" class="history-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950 shrink-0">All Runs</button>
+            <button data-filter="exam" class="history-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">Exam Modes</button>
+            <button data-filter="passed" class="history-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">Targets Passed</button>
+          </div>
+        </div>
+
+        <!-- Run History List -->
+        <div id="history-list" class="space-y-2.5">
+          <!-- Populated dynamically from IndexedDB -->
+        </div>
+
+        <!-- Local Backup & Data Management Footer -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Local Device Storage</span>
+            <span id="storage-run-count" class="text-[11px] font-mono font-bold text-slate-500">0 Runs Stored</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-json" class="py-3 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              ⬇ Export JSON
+            </button>
+            <label class="py-3 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+              ⬆ Import JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="btn-clear-all-history" class="w-full py-2.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-extrabold active:scale-95 transition">
+            Clear All Local History
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: GOALS & PHYSICAL EXAM PRESETS                      -->
+      <!-- ========================================================= -->
+      <section id="tab-goals" class="tab-panel space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold">Physical Exam & Run Goals</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Select an official exam preset or configure a custom target</p>
+        </div>
+
+        <!-- Quick Official Exam Presets -->
+        <div class="space-y-2">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Official Exam Standards</h3>
+          <div class="grid grid-cols-1 gap-2">
+            <button onclick="applyPreset('exam', 'UP Police Constable', 4800, 1500)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-left active:scale-[0.99] transition">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">UP Police Constable PET</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">4.8 km (4800m) in 25:00 mins • Req: 11.52 km/h</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">Select</span>
+            </button>
+
+            <button onclick="applyPreset('exam', 'SSC GD Constable', 5000, 1440)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-left active:scale-[0.99] transition">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">SSC GD Constable PET</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">5.0 km (5000m) in 24:00 mins • Req: 12.50 km/h</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">Select</span>
+            </button>
+
+            <button onclick="applyPreset('exam', 'Indian Army / Agniveer', 1600, 330)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-left active:scale-[0.99] transition">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">Army / Agniveer Group-I</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">1600m (4 Laps) in 5:30 mins • Req: 17.45 km/h</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">Select</span>
+            </button>
+
+            <button onclick="applyPreset('exam', 'Delhi Police / CPO', 1600, 360)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-left active:scale-[0.99] transition">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">Delhi Police / SSC CPO</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">1600m in 6:00 mins • Req: 16.00 km/h</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">Select</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Goal Builder -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Custom Goal Mode</h3>
+
+          <!-- 4 Mode Selector Pills -->
+          <div class="grid grid-cols-2 gap-2">
+            <button data-goal-mode="exam" class="goal-mode-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              1. Distance + Time
+            </button>
+            <button data-goal-mode="distance" class="goal-mode-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+              2. Distance Only
+            </button>
+            <button data-goal-mode="time" class="goal-mode-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+              3. Time Only
+            </button>
+            <button data-goal-mode="free" class="goal-mode-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+              4. Free Open Run
+            </button>
+          </div>
+
+          <!-- Custom Goal Label -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Session Title</label>
+            <input id="custom-goal-name" type="text" value="Custom Exam Trial" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+
+          <!-- Distance Input -->
+          <div id="custom-distance-group">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Distance (Meters)</label>
+            <div class="flex gap-2">
+              <input id="custom-goal-meters" type="number" min="100" step="100" value="4800" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+              <button type="button" onclick="document.getElementById('custom-goal-meters').value=1600; updateCustomPreview();" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold">1.6k</button>
+              <button type="button" onclick="document.getElementById('custom-goal-meters').value=5000; updateCustomPreview();" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold">5k</button>
+            </div>
+          </div>
+
+          <!-- Time Input -->
+          <div id="custom-time-group" class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Minutes</label>
+              <input id="custom-goal-mins" type="number" min="0" max="300" value="25" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Target Seconds</label>
+              <input id="custom-goal-secs" type="number" min="0" max="59" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+          </div>
+
+          <!-- Live Calculated Required Pace Preview -->
+          <div id="custom-calc-preview" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+            Required Speed: 11.52 km/h • Required Pace: 5:12 min/km
+          </div>
+
+          <button id="btn-save-custom-goal" class="w-full min-h-[50px] rounded-2xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-extrabold text-xs tracking-wide shadow-md active:scale-95 transition">
+            SAVE & APPLY GOAL
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- POST-RUN FULL ANALYSIS MODAL                              -->
+    <!-- ========================================================= -->
+    <div id="summary-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-[430px] max-h-[92vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-2xl">
+        <!-- Modal Header -->
+        <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <span id="summary-result-pill" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">TARGET PASSED</span>
+            <h3 id="summary-title" class="text-sm font-extrabold mt-0.5">UP Police Constable</h3>
+          </div>
+          <button id="btn-close-summary" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm flex items-center justify-center">✕</button>
+        </div>
+
+        <!-- Modal Scroll Body -->
+        <div class="p-4 overflow-y-auto space-y-4">
+          <div id="summary-date" class="text-[11px] font-medium text-slate-500"></div>
+
+          <!-- Core Metrics Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Total Distance</div>
+              <div id="summary-dist" class="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">0.00 km</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Total Time</div>
+              <div id="summary-time" class="font-mono text-lg font-black mt-0.5">00:00:00</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Avg / Peak Speed</div>
+              <div id="summary-speeds" class="font-mono text-sm font-extrabold mt-0.5">0.0 / 0.0 km/h</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Goal Margin / Cal</div>
+              <div id="summary-margin" class="font-mono text-xs font-extrabold mt-0.5">--</div>
+            </div>
+          </div>
+
+          <!-- Interactive Route Path Canvas -->
+          <div class="p-3 rounded-2xl bg-slate-950 text-white border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold uppercase tracking-wider text-slate-400">GPS Breadcrumb Path</span>
+              <span class="flex items-center gap-2 text-[10px]">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>Fast
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>Mod
+                <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>Slow
+              </span>
+            </div>
+            <canvas id="summary-route-canvas" class="w-full h-44 rounded-xl bg-slate-900 block"></canvas>
+          </div>
+
+          <!-- Speed vs Time Chart -->
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Speed vs. Time Profile (km/h)</div>
+            <canvas id="summary-speed-canvas" class="w-full h-32 rounded-xl bg-white dark:bg-slate-900 block"></canvas>
+          </div>
+
+          <!-- Split Breakdown Table -->
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Split Breakdown (400m Laps)</div>
+            <div id="summary-splits-table" class="divide-y divide-slate-200 dark:divide-slate-700 text-xs font-mono"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="btn-summary-to-camera" class="py-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow active:scale-95 transition">
+              📸 Overlay on Camera
+            </button>
+            <button id="btn-delete-summary-run" class="py-3.5 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs font-extrabold active:scale-95 transition">
+              Delete Run
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal (Replaces window.confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+        <h3 id="confirm-title" class="text-base font-extrabold">Confirm Action</h3>
+        <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Are you sure?</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="confirm-cancel-btn" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">Cancel</button>
+          <button id="confirm-ok-btn" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FIXED 4-TAB BOTTOM NAVIGATION BAR                         -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 grid grid-cols-4 gap-1">
+      <button data-tab="run" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="text-[10px] tracking-wide">Run</span>
+      </button>
+
+      <button data-tab="camera" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="text-[10px] tracking-wide">Camera</span>
+      </button>
+
+      <button data-tab="history" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="text-[10px] tracking-wide">History</span>
+      </button>
+
+      <button data-tab="goals" class="nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span class="text-[10px] tracking-wide">Goals</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. LOCAL STORAGE & INDEXEDDB PERSISTENCE ENGINE (100% SERVERLESS)
+     * =========================================================================
+     */
+    const DB_NAME = 'CadenceProLocalDB';
+    const DB_VERSION = 1;
+    const STORE_RUNS = 'runs';
+
+    const LocalDB = {
+      db: null,
+
+      init() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_RUNS)) {
+              const store = db.createObjectStore(STORE_RUNS, { keyPath: 'id' });
+              store.createIndex('timestamp', 'timestamp', { unique: false });
+            }
+          };
+          request.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          request.onerror = (e) => reject(e.target.error);
+        });
+      },
+
+      saveRun(runRecord) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction([STORE_RUNS], 'readwrite');
+          const store = tx.objectStore(STORE_RUNS);
+          const req = store.put(runRecord);
+          req.onsuccess = () => resolve(runRecord);
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+
+      getAllRuns() {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction([STORE_RUNS], 'readonly');
+          const store = tx.objectStore(STORE_RUNS);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => b.timestamp - a.timestamp);
+            resolve(list);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+
+      deleteRun(id) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction([STORE_RUNS], 'readwrite');
+          const store = tx.objectStore(STORE_RUNS);
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = (e) => reject(e.target.error);
+        });
+      },
+
+      clearAllRuns() {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction([STORE_RUNS], 'readwrite');
+          const store = tx.objectStore(STORE_RUNS);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = (e) => reject(e.target.error);
+        });
+      }
+    };
+
+    // Lightweight Settings in localStorage
+    const SettingsStore = {
+      KEY_GOAL: 'cadencepro_active_goal',
+      KEY_THEME: 'cadencepro_theme',
+      KEY_VOICE: 'cadencepro_voice',
+
+      getGoal() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(this.KEY_GOAL));
+          if (saved && saved.mode) return saved;
+        } catch (e) {}
+        return {
+          mode: 'exam', // 'exam' | 'distance' | 'time' | 'free'
+          name: 'UP Police Constable',
+          targetMeters: 4800,
+          targetSeconds: 1500
+        };
+      },
+
+      setGoal(goal) {
+        localStorage.setItem(this.KEY_GOAL, JSON.stringify(goal));
+      },
+
+      getTheme() {
+        return localStorage.getItem(this.KEY_THEME) || 'light'; // Default crisp athletic Light Mode
+      },
+
+      setTheme(theme) {
+        localStorage.setItem(this.KEY_THEME, theme);
+      },
+
+      getVoice() {
+        const v = localStorage.getItem(this.KEY_VOICE);
+        return v === null ? true : v === 'true';
+      },
+
+      setVoice(enabled) {
+        localStorage.setItem(this.KEY_VOICE, String(enabled));
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. APPLICATION STATE & HIGH-PRECISION GPS TELEMETRY ENGINE
+     * =========================================================================
+     */
+    const AppState = {
+      status: 'idle', // 'idle' | 'running' | 'paused'
+      goal: SettingsStore.getGoal(),
+      voiceEnabled: SettingsStore.getVoice(),
+
+      // Timing (Delta-based for 100% accuracy across screen dim/lag)
+      startTimePerf: 0,
+      accumulatedMs: 0,
+      timerRafId: null,
+
+      // GPS & Motion Telemetry
+      watchId: null,
+      gpsStatus: 'searching', // 'high' | 'searching' | 'weak' | 'error'
+      lastValidCoord: null,
+      lastCoordTimestamp: 0,
+      currentAccuracy: null,
+
+      totalMeters: 0,
+      currentSpeedKmh: 0,
+      maxSpeedKmh: 0,
+      coordinates: [], // { lat, lng, alt, speedKmh, elapsedMs, accuracy }
+      splits: [],      // { lapNumber, distanceM, splitTimeMs, totalTimeMs, avgSpeedKmh }
+      nextSplitMilestoneM: 400, // Track every 400m lap
+      announcedMilestones: new Set(),
+
+      // Wake Lock
+      wakeLock: null,
+
+      // History & Summary
+      allRuns: [],
+      activeSummaryRun: null,
+      historyFilter: 'all',
+
+      // Camera & MediaRecorder
+      cameraStream: null,
+      facingMode: 'environment',
+      hudStyle: 'glass',
+      cameraRafId: null,
+      mediaRecorder: null,
+      recordedChunks: [],
+      isRecording: false,
+      recStartTime: 0,
+      recIntervalId: null
+    };
+
+    /**
+     * Haversine Formula — returns exact distance in meters between two lat/lng points
+     */
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // Earth radius in meters
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    /**
+     * Formatting Helpers
+     */
+    function formatDuration(ms, showTenths = false) {
+      const totalSec = Math.max(0, ms / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = Math.floor(totalSec % 60);
+      const tenths = Math.floor((ms % 1000) / 100);
+      const base = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      return showTenths ? `${base}.${tenths}` : base;
+    }
+
+    function formatShortTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function speedToPace(speedKmh) {
+      if (!speedKmh || speedKmh < 0.8) return '--:--';
+      const paceMinPerKm = 60 / speedKmh;
+      if (paceMinPerKm > 30) return '--:--';
+      const mins = Math.floor(paceMinPerKm);
+      const secs = Math.round((paceMinPerKm - mins) * 60);
+      if (secs === 60) return `${mins + 1}:00`;
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getCurrentElapsedMs() {
+      if (AppState.status === 'running') {
+        return AppState.accumulatedMs + (performance.now() - AppState.startTimePerf);
+      }
+      return AppState.accumulatedMs;
+    }
+
+    /**
+     * Voice Coach via Web Speech API
+     */
+    function speakCoach(text) {
+      if (!AppState.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.05;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Silently ignore if speech synthesis is blocked
+      }
+    }
+
+    /**
+     * Screen Wake Lock Management
+     */
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          AppState.wakeLock = await navigator.wakeLock.request('screen');
+        } catch (err) {
+          // Device battery saver or permission policy prevented wake lock
+        }
+      }
+    }
+
+    function releaseWakeLock() {
+      if (AppState.wakeLock) {
+        AppState.wakeLock.release().catch(() => {});
+        AppState.wakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && AppState.status === 'running') {
+        requestWakeLock();
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 3. REAL-TIME GPS TRACKER & DRIFT FILTERING
+     * =========================================================================
+     */
+    function initPassiveGpsMonitor() {
+      if (!('geolocation' in navigator)) {
+        updateGpsBadge('error', 'No GPS');
+        showAlert('Geolocation is not supported by this device browser.');
+        return;
+      }
+
+      if (AppState.watchId !== null) {
+        navigator.geolocation.clearWatch(AppState.watchId);
+      }
+
+      AppState.watchId = navigator.geolocation.watchPosition(
+        handleGpsPosition,
+        handleGpsError,
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 5000
+        }
+      );
+    }
+
+    function handleGpsPosition(pos) {
+      const { latitude, longitude, accuracy, speed, altitude } = pos.coords;
+      const now = pos.timestamp || Date.now();
+      AppState.currentAccuracy = Math.round(accuracy);
+      document.getElementById('live-gps-acc').textContent = AppState.currentAccuracy;
+
+      // Update Signal Badge
+      if (accuracy <= 15) {
+        updateGpsBadge('high', 'High Accuracy');
+      } else if (accuracy <= 25) {
+        updateGpsBadge('high', `GPS ±${Math.round(accuracy)}m`);
+      } else {
+        updateGpsBadge('weak', `Weak ±${Math.round(accuracy)}m`);
+      }
+
+      // Anti-Jitter Rule 1: Ignore GPS readings with poor accuracy (> 25m)
+      if (accuracy > 25) {
+        return;
+      }
+
+      // If not actively running, just prime the latest valid position so start is instantaneous
+      if (AppState.status !== 'running') {
+        AppState.lastValidCoord = { lat: latitude, lng: longitude };
+        AppState.lastCoordTimestamp = now;
+        return;
+      }
+
+      const elapsedMs = getCurrentElapsedMs();
+
+      if (!AppState.lastValidCoord) {
+        AppState.lastValidCoord = { lat: latitude, lng: longitude };
+        AppState.lastCoordTimestamp = now;
+        AppState.coordinates.push({
+          lat: latitude,
+          lng: longitude,
+          alt: altitude || 0,
+          speedKmh: 0,
+          elapsedMs,
+          accuracy
+        });
+        return;
+      }
+
+      const deltaMeters = haversineMeters(
+        AppState.lastValidCoord.lat,
+        AppState.lastValidCoord.lng,
+        latitude,
+        longitude
+      );
+      const deltaSec = Math.max(0.1, (now - AppState.lastCoordTimestamp) / 1000);
+
+      // Compute instantaneous speed (prefer Doppler hardware speed if valid, else Haversine delta)
+      let instSpeedKmh = 0;
+      if (typeof speed === 'number' && speed !== null && speed >= 0) {
+        instSpeedKmh = speed * 3.6;
+      } else {
+        instSpeedKmh = (deltaMeters / deltaSec) * 3.6;
+      }
+
+      // Anti-Jitter Rule 2: Filter stationary drift (< 2.5m movement unless sustained movement > 2.2 km/h)
+      if (deltaMeters < 2.5 && instSpeedKmh < 2.2) {
+        AppState.currentSpeedKmh = 0;
+        updateTelemetryUI();
+        return;
+      }
+
+      // Filter impossible GPS teleport spikes (> 45 km/h sprint cap for human runner)
+      if (instSpeedKmh > 45) {
+        return;
+      }
+
+      // Valid Movement Confirmed!
+      AppState.totalMeters += deltaMeters;
+      AppState.currentSpeedKmh = instSpeedKmh;
+      if (instSpeedKmh > AppState.maxSpeedKmh) {
+        AppState.maxSpeedKmh = instSpeedKmh;
+      }
+
+      AppState.lastValidCoord = { lat: latitude, lng: longitude };
+      AppState.lastCoordTimestamp = now;
+
+      AppState.coordinates.push({
+        lat: latitude,
+        lng: longitude,
+        alt: altitude || 0,
+        speedKmh: Number(instSpeedKmh.toFixed(2)),
+        elapsedMs,
+        accuracy
+      });
+
+      checkSplitsAndMilestones(elapsedMs);
+      updateTelemetryUI();
+    }
+
+    function handleGpsError(err) {
+      updateGpsBadge('error', 'GPS Denied');
+      if (err.code === 1) {
+        showAlert('Location permission denied. Please enable High-Accuracy GPS in your browser/device settings to track distance.');
+      } else if (err.code === 3) {
+        updateGpsBadge('weak', 'Searching...');
+      }
+    }
+
+    function updateGpsBadge(state, label) {
+      const badge = document.getElementById('gps-badge');
+      const dot = document.getElementById('gps-dot');
+      const ping = document.getElementById('gps-dot-ping');
+      const text = document.getElementById('gps-status-text');
+      text.textContent = label;
+
+      badge.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border ';
+      if (state === 'high') {
+        badge.className += 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400';
+        dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+        ping.className = 'gps-pulse absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75';
+      } else if (state === 'error') {
+        badge.className += 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400';
+        dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
+        ping.className = 'hidden';
+      } else {
+        badge.className += 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400';
+        dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
+        ping.className = 'gps-pulse absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75';
+      }
+    }
+
+    /**
+     * Milestone Splits (400m Laps) & Voice Coach Announcements
+     */
+    function checkSplitsAndMilestones(elapsedMs) {
+      // 1. Check 400m Lap Splits
+      while (AppState.totalMeters >= AppState.nextSplitMilestoneM) {
+        const lapNum = AppState.splits.length + 1;
+        const prevTotalTime = AppState.splits.length > 0 ? AppState.splits[AppState.splits.length - 1].totalTimeMs : 0;
+        const splitTimeMs = elapsedMs - prevTotalTime;
+        const splitSpeedKmh = splitTimeMs > 0 ? (0.4 / (splitTimeMs / 3600000)) : 0;
+
+        AppState.splits.push({
+          lapNumber: lapNum,
+          distanceM: AppState.nextSplitMilestoneM,
+          splitTimeMs,
+          totalTimeMs: elapsedMs,
+          avgSpeedKmh: Number(splitSpeedKmh.toFixed(2))
+        });
+
+        renderLiveSplits();
+
+        // Voice announcement on 400m / 1km milestones
+        const kmStr = (AppState.nextSplitMilestoneM / 1000).toFixed(1);
+        const pacingNote = getPacingSpeechNote(elapsedMs);
+        speakCoach(`${AppState.nextSplitMilestoneM} meters completed. Time ${formatShortTime(elapsedMs / 1000)}. Current speed ${AppState.currentSpeedKmh.toFixed(1)} kilometers per hour. ${pacingNote}`);
+
+        AppState.nextSplitMilestoneM += 400;
+      }
+
+      // 2. Goal Halfway & Final 100m Voice Alerts
+      const g = AppState.goal;
+      if ((g.mode === 'exam' || g.mode === 'distance') && g.targetMeters > 0) {
+        const halfM = g.targetMeters / 2;
+        if (AppState.totalMeters >= halfM && !AppState.announcedMilestones.has('half')) {
+          AppState.announcedMilestones.add('half');
+          speakCoach(`Halfway mark reached. ${Math.round(AppState.totalMeters)} meters. ${getPacingSpeechNote(elapsedMs)}`);
+        }
+        const final100 = g.targetMeters - 100;
+        if (final100 > 0 && AppState.totalMeters >= final100 && !AppState.announcedMilestones.has('final100')) {
+          AppState.announcedMilestones.add('final100');
+          speakCoach(`Final 100 meters! Push hard to the finish!`);
+        }
+      }
+    }
+
+    function getPacingSpeechNote(elapsedMs) {
+      const g = AppState.goal;
+      if (g.mode !== 'exam' || !g.targetMeters || !g.targetSeconds) return '';
+      const reqSpeedMps = g.targetMeters / g.targetSeconds;
+      const expectedMeters = reqSpeedMps * (elapsedMs / 1000);
+      const diffM = Math.round(AppState.totalMeters - expectedMeters);
+      if (diffM >= 5) return `You are ${diffM} meters ahead of target pace.`;
+      if (diffM <= -5) return `You are ${Math.abs(diffM)} meters behind target pace.`;
+      return `You are right on target pace.`;
+    }
+
+    /**
+     * =========================================================================
+     * 4. UI TELEMETRY RENDERER & STOPWATCH LOOP
+     * =========================================================================
+     */
+    function startStopwatchLoop() {
+      const tick = () => {
+        if (AppState.status !== 'running') return;
+        const elapsedMs = getCurrentElapsedMs();
+        updateTimerAndGoalUI(elapsedMs);
+        AppState.timerRafId = requestAnimationFrame(tick);
+      };
+      AppState.timerRafId = requestAnimationFrame(tick);
+    }
+
+    function updateTimerAndGoalUI(elapsedMs) {
+      const timerEl = document.getElementById('live-timer');
+      const totalSec = Math.max(0, elapsedMs / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = Math.floor(totalSec % 60);
+      const tenths = Math.floor((elapsedMs % 1000) / 100);
+      timerEl.innerHTML = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}<span class="text-xl text-emerald-600 dark:text-emerald-400">.${tenths}</span>`;
+
+      const g = AppState.goal;
+      const bar = document.getElementById('goal-progress-bar');
+      const leftTxt = document.getElementById('goal-progress-left');
+      const rightTxt = document.getElementById('goal-progress-right');
+      const deltaBadge = document.getElementById('pacing-delta-badge');
+
+      if (g.mode === 'exam') {
+        const pct = Math.min(100, (AppState.totalMeters / g.targetMeters) * 100);
+        bar.style.width = `${pct.toFixed(1)}%`;
+        leftTxt.textContent = `${pct.toFixed(0)}% • ${Math.round(AppState.totalMeters)}m`;
+        const remSec = Math.max(0, g.targetSeconds - totalSec);
+        rightTxt.textContent = `Left: ${formatShortTime(remSec)} / ${Math.max(0, Math.round(g.targetMeters - AppState.totalMeters))}m`;
+
+        if (AppState.status === 'idle') {
+          deltaBadge.textContent = 'Ready to Start';
+          deltaBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700 text-slate-200';
+        } else {
+          const reqSpeedMps = g.targetMeters / g.targetSeconds;
+          const expectedMeters = reqSpeedMps * totalSec;
+          const diffMeters = AppState.totalMeters - expectedMeters;
+          const diffSeconds = reqSpeedMps > 0 ? diffMeters / reqSpeedMps : 0;
+
+          if (diffMeters >= 0) {
+            deltaBadge.textContent = `+${Math.round(diffMeters)}m (+${Math.abs(diffSeconds).toFixed(0)}s) AHEAD`;
+            deltaBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300';
+            bar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+          } else {
+            deltaBadge.textContent = `${Math.round(diffMeters)}m (-${Math.abs(diffSeconds).toFixed(0)}s) BEHIND`;
+            deltaBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/25 text-rose-300';
+            bar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+          }
+        }
+      } else if (g.mode === 'distance') {
+        const pct = Math.min(100, (AppState.totalMeters / g.targetMeters) * 100);
+        bar.style.width = `${pct.toFixed(1)}%`;
+        bar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+        leftTxt.textContent = `${pct.toFixed(0)}% Completed`;
+        rightTxt.textContent = `Remaining: ${Math.max(0, Math.round(g.targetMeters - AppState.totalMeters))} m`;
+        deltaBadge.textContent = pct >= 100 ? 'GOAL REACHED!' : 'DISTANCE TARGET';
+        deltaBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300';
+      } else if (g.mode === 'time') {
+        const pct = Math.min(100, (totalSec / g.targetSeconds) * 100);
+        bar.style.width = `${pct.toFixed(1)}%`;
+        bar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+        const remSec = Math.max(0, g.targetSeconds - totalSec);
+        leftTxt.textContent = `${pct.toFixed(0)}% Time Elapsed`;
+        rightTxt.textContent = `Countdown: ${formatShortTime(remSec)}`;
+        deltaBadge.textContent = remSec <= 0 ? 'TIME COMPLETE!' : 'TIME TRIAL';
+        deltaBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300';
+      } else {
+        // Free Run
+        bar.style.width = AppState.status === 'running' ? '100%' : '0%';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+        leftTxt.textContent = 'Open GPS Session';
+        rightTxt.textContent = 'No Limit';
+        deltaBadge.textContent = 'FREE RUN MODE';
+        deltaBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700 text-slate-200';
+      }
+    }
+
+    function updateTelemetryUI() {
+      const elapsedMs = getCurrentElapsedMs();
+      const elapsedHours = elapsedMs / 3600000;
+      const distKm = AppState.totalMeters / 1000;
+      const avgSpeedKmh = elapsedHours > 0.0005 ? distKm / elapsedHours : 0;
+      const calories = Math.round(distKm * 65); // ~65 kcal per km standard student body weight estimate
+
+      document.getElementById('live-dist-km').textContent = distKm.toFixed(2);
+      document.getElementById('live-dist-m').textContent = Math.round(AppState.totalMeters);
+      document.getElementById('live-speed').textContent = AppState.currentSpeedKmh.toFixed(1);
+      document.getElementById('live-pace').textContent = speedToPace(AppState.currentSpeedKmh);
+      document.getElementById('live-avg-speed').innerHTML = `${avgSpeedKmh.toFixed(1)} <span class="text-[10px] font-normal">km/h</span>`;
+      document.getElementById('live-max-speed').innerHTML = `${AppState.maxSpeedKmh.toFixed(1)} <span class="text-[10px] font-normal">km/h</span>`;
+      document.getElementById('live-calories').innerHTML = `${calories} <span class="text-[10px] font-normal">kcal</span>`;
+
+      // Update Speedometer Arc (0 to 25 km/h full scale)
+      const maxScale = 25;
+      const ratio = Math.min(1, AppState.currentSpeedKmh / maxScale);
+      const totalArcLen = 157;
+      const offset = totalArcLen - ratio * totalArcLen;
+      const arcEl = document.getElementById('speed-gauge-arc');
+      const zonePill = document.getElementById('speed-zone-pill');
+      arcEl.style.strokeDashoffset = offset;
+
+      if (AppState.currentSpeedKmh < 1) {
+        arcEl.setAttribute('stroke', '#94a3b8');
+        zonePill.textContent = 'IDLE';
+        zonePill.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500';
+      } else if (AppState.currentSpeedKmh < 9) {
+        arcEl.setAttribute('stroke', '#ef4444');
+        zonePill.textContent = 'JOG';
+        zonePill.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400';
+      } else if (AppState.currentSpeedKmh < 13.5) {
+        arcEl.setAttribute('stroke', '#f59e0b');
+        zonePill.textContent = 'TEMPO';
+        zonePill.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400';
+      } else {
+        arcEl.setAttribute('stroke', '#10b981');
+        zonePill.textContent = 'SPRINT';
+        zonePill.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      }
+    }
+
+    function renderLiveSplits() {
+      const box = document.getElementById('live-splits-box');
+      const list = document.getElementById('live-splits-list');
+      const count = document.getElementById('live-splits-count');
+
+      if (AppState.splits.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      count.textContent = `${AppState.splits.length} Laps`;
+      list.innerHTML = AppState.splits
+        .slice()
+        .reverse()
+        .map(
+          (s) => `
+          <div class="py-1.5 flex items-center justify-between">
+            <span class="font-bold text-slate-700 dark:text-slate-200">Lap ${s.lapNumber} (${s.distanceM}m)</span>
+            <span class="text-slate-500">${formatShortTime(s.splitTimeMs / 1000)}</span>
+            <span class="font-bold text-emerald-600 dark:text-emerald-400">${s.avgSpeedKmh.toFixed(1)} km/h</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 5. RUN LIFECYCLE CONTROLS (START, PAUSE, RESUME, HOLD-TO-FINISH)
+     * =========================================================================
+     */
+    function startRun() {
+      AppState.status = 'running';
+      AppState.startTimePerf = performance.now();
+      AppState.accumulatedMs = 0;
+      AppState.totalMeters = 0;
+      AppState.currentSpeedKmh = 0;
+      AppState.maxSpeedKmh = 0;
+      AppState.coordinates = [];
+      AppState.splits = [];
+      AppState.nextSplitMilestoneM = 400;
+      AppState.announcedMilestones.clear();
+
+      // Anchor initial coordinate if available
+      if (AppState.lastValidCoord) {
+        AppState.coordinates.push({
+          lat: AppState.lastValidCoord.lat,
+          lng: AppState.lastValidCoord.lng,
+          alt: 0,
+          speedKmh: 0,
+          elapsedMs: 0,
+          accuracy: AppState.currentAccuracy || 10
+        });
+      }
+
+      document.getElementById('controls-idle').classList.add('hidden');
+      document.getElementById('controls-paused').classList.add('hidden');
+      document.getElementById('controls-running').classList.remove('hidden');
+
+      requestWakeLock();
+      startStopwatchLoop();
+      updateTelemetryUI();
+      speakCoach(`Run started. ${AppState.goal.name}. Good luck!`);
+      showToast('GPS Run Started');
+    }
+
+    function pauseRun() {
+      if (AppState.status !== 'running') return;
+      AppState.accumulatedMs += performance.now() - AppState.startTimePerf;
+      AppState.status = 'paused';
+      AppState.currentSpeedKmh = 0;
+      cancelAnimationFrame(AppState.timerRafId);
+
+      document.getElementById('controls-running').classList.add('hidden');
+      document.getElementById('controls-paused').classList.remove('hidden');
+      updateTelemetryUI();
+      speakCoach('Run paused.');
+    }
+
+    function resumeRun() {
+      if (AppState.status !== 'paused') return;
+      AppState.status = 'running';
+      AppState.startTimePerf = performance.now();
+      AppState.lastValidCoord = null; // Prevent straight-line jump if moved while paused
+
+      document.getElementById('controls-paused').classList.add('hidden');
+      document.getElementById('controls-running').classList.remove('hidden');
+      requestWakeLock();
+      startStopwatchLoop();
+      speakCoach('Run resumed.');
+    }
+
+    async function finishAndSaveRun() {
+      const totalElapsedMs = getCurrentElapsedMs();
+      AppState.status = 'idle';
+      cancelAnimationFrame(AppState.timerRafId);
+      releaseWakeLock();
+
+      document.getElementById('controls-running').classList.add('hidden');
+      document.getElementById('controls-paused').classList.add('hidden');
+      document.getElementById('controls-idle').classList.remove('hidden');
+
+      const totalSec = totalElapsedMs / 1000;
+      const distKm = AppState.totalMeters / 1000;
+      const avgSpeedKmh = totalSec > 1 ? distKm / (totalSec / 3600) : 0;
+      const calories = Math.round(distKm * 65);
+
+      // Evaluate Goal Result
+      const g = AppState.goal;
+      let goalStatus = 'Completed';
+      let goalPassed = true;
+      let marginText = `${calories} kcal`;
+
+      if (g.mode === 'exam') {
+        const reachedDist = AppState.totalMeters >= g.targetMeters * 0.99; // 1% GPS tolerance
+        const withinTime = totalSec <= g.targetSeconds;
+        if (reachedDist && withinTime) {
+          goalStatus = 'PASSED';
+          goalPassed = true;
+          const savedSec = Math.round(g.targetSeconds - totalSec);
+          marginText = `Passed by ${savedSec}s • ${calories} kcal`;
+        } else if (!reachedDist) {
+          goalStatus = 'INCOMPLETE DIST';
+          goalPassed = false;
+          const shortM = Math.max(0, Math.round(g.targetMeters - AppState.totalMeters));
+          marginText = `Short by ${shortM}m • ${calories} kcal`;
+        } else {
+          goalStatus = 'MISSED TIME';
+          goalPassed = false;
+          const overSec = Math.round(totalSec - g.targetSeconds);
+          marginText = `Missed by ${overSec}s • ${calories} kcal`;
+        }
+      } else if (g.mode === 'distance') {
+        goalPassed = AppState.totalMeters >= g.targetMeters * 0.99;
+        goalStatus = goalPassed ? 'TARGET REACHED' : 'PARTIAL DISTANCE';
+        marginText = `${Math.round((AppState.totalMeters / g.targetMeters) * 100)}% • ${calories} kcal`;
+      } else if (g.mode === 'time') {
+        goalPassed = totalSec >= g.targetSeconds * 0.98;
+        goalStatus = goalPassed ? 'TIME COMPLETED' : 'STOPPED EARLY';
+        marginText = `${Math.round(AppState.totalMeters)}m • ${calories} kcal`;
+      } else {
+        goalStatus = 'FREE RUN';
+        goalPassed = true;
+      }
+
+      const runRecord = {
+        id: 'run_' + Date.now(),
+        timestamp: Date.now(),
+        dateISO: new Date().toISOString(),
+        goalMode: g.mode,
+        goalName: g.name,
+        targetMeters: g.targetMeters || 0,
+        targetSeconds: g.targetSeconds || 0,
+        distanceMeters: Number(AppState.totalMeters.toFixed(1)),
+        durationMs: Math.round(totalElapsedMs),
+        avgSpeedKmh: Number(avgSpeedKmh.toFixed(2)),
+        maxSpeedKmh: Number(AppState.maxSpeedKmh.toFixed(2)),
+        calories,
+        goalStatus,
+        goalPassed,
+        marginText,
+        splits: [...AppState.splits],
+        coordinates: [...AppState.coordinates]
+      };
+
+      await LocalDB.saveRun(runRecord);
+      await refreshHistoryAndPBs();
+
+      speakCoach(`Run finished and saved locally. Total distance ${(AppState.totalMeters / 1000).toFixed(2)} kilometers in ${formatShortTime(totalSec)}.`);
+      showToast('Run Auto-Saved to Local Device');
+
+      // Reset live displays for next run
+      AppState.accumulatedMs = 0;
+      AppState.totalMeters = 0;
+      AppState.currentSpeedKmh = 0;
+      AppState.maxSpeedKmh = 0;
+      updateTimerAndGoalUI(0);
+      updateTelemetryUI();
+      document.getElementById('live-splits-box').classList.add('hidden');
+
+      // Auto-open Post-Run Full Analysis Summary
+      openRunSummary(runRecord);
+    }
+
+    /**
+     * Hold-to-Finish Gesture Handler (1.2 seconds press to prevent accidental taps)
+     */
+    function setupHoldToFinish(buttonId, fillId) {
+      const btn = document.getElementById(buttonId);
+      const fill = document.getElementById(fillId);
+      let holdTimer = null;
+      let startTime = 0;
+      const HOLD_MS = 1100;
+
+      const startHold = (e) => {
+        e.preventDefault();
+        startTime = performance.now();
+        fill.style.transition = `transform ${HOLD_MS}ms linear`;
+        fill.style.transform = 'scaleX(1)';
+        holdTimer = setTimeout(() => {
+          resetHold();
+          finishAndSaveRun();
+        }, HOLD_MS);
+      };
+
+      const resetHold = () => {
+        clearTimeout(holdTimer);
+        fill.style.transition = 'transform 120ms ease-out';
+        fill.style.transform = 'scaleX(0)';
+      };
+
+      btn.addEventListener('mousedown', startHold);
+      btn.addEventListener('touchstart', startHold, { passive: false });
+      btn.addEventListener('mouseup', resetHold);
+      btn.addEventListener('mouseleave', resetHold);
+      btn.addEventListener('touchend', resetHold);
+      btn.addEventListener('touchcancel', resetHold);
+    }
+
+    /**
+     * =========================================================================
+     * 6. GOAL & EXAM PRESET CONFIGURATION
+     * =========================================================================
+     */
+    let selectedCustomMode = 'exam';
+
+    function renderActiveGoalHeader() {
+      const g = AppState.goal;
+      const badge = document.getElementById('active-goal-badge');
+      const title = document.getElementById('active-goal-title');
+      const sub = document.getElementById('active-goal-sub');
+
+      if (g.mode === 'exam') {
+        badge.textContent = 'EXAM MODE';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-400';
+        const km = (g.targetMeters / 1000).toFixed(2);
+        title.textContent = `${g.name} — ${km} km in ${formatShortTime(g.targetSeconds)}`;
+        const reqSpeed = (g.targetMeters / 1000) / (g.targetSeconds / 3600);
+        sub.textContent = `Req. Speed: ${reqSpeed.toFixed(2)} km/h • Pace: ${speedToPace(reqSpeed)} /km`;
+      } else if (g.mode === 'distance') {
+        badge.textContent = 'DISTANCE GOAL';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400';
+        title.textContent = `${g.name} — ${(g.targetMeters / 1000).toFixed(2)} km`;
+        sub.textContent = `Target Distance: ${g.targetMeters} meters (Open Time)`;
+      } else if (g.mode === 'time') {
+        badge.textContent = 'TIME GOAL';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400';
+        title.textContent = `${g.name} — ${formatShortTime(g.targetSeconds)} mins`;
+        sub.textContent = `Maximum Distance in ${formatShortTime(g.targetSeconds)}`;
+      } else {
+        badge.textContent = 'FREE RUN';
+        badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300';
+        title.textContent = `${g.name || 'Open Free Run'}`;
+        sub.textContent = 'Unlimited distance & time GPS tracking';
+      }
+
+      updateTimerAndGoalUI(getCurrentElapsedMs());
+    }
+
+    window.applyPreset = function(mode, name, targetMeters, targetSeconds) {
+      AppState.goal = { mode, name, targetMeters, targetSeconds };
+      SettingsStore.setGoal(AppState.goal);
+      renderActiveGoalHeader();
+      switchTab('run');
+      showToast(`Goal Set: ${name}`);
+    };
+
+    function updateCustomPreview() {
+      const meters = Math.max(100, Number(document.getElementById('custom-goal-meters').value) || 0);
+      const mins = Math.max(0, Number(document.getElementById('custom-goal-mins').value) || 0);
+      const secs = Math.max(0, Number(document.getElementById('custom-goal-secs').value) || 0);
+      const totalSec = mins * 60 + secs;
+      const preview = document.getElementById('custom-calc-preview');
+
+      if (selectedCustomMode === 'exam') {
+        if (totalSec > 0) {
+          const reqSpeed = (meters / 1000) / (totalSec / 3600);
+          preview.textContent = `Required Speed: ${reqSpeed.toFixed(2)} km/h • Required Pace: ${speedToPace(reqSpeed)} min/km`;
+        } else {
+          preview.textContent = 'Enter a valid target time greater than 0 seconds.';
+        }
+      } else if (selectedCustomMode === 'distance') {
+        preview.textContent = `Target: ${(meters / 1000).toFixed(2)} km (${meters} meters) • Open Time`;
+      } else if (selectedCustomMode === 'time') {
+        preview.textContent = `Target Duration: ${formatShortTime(totalSec)} • Measure Max Distance`;
+      } else {
+        preview.textContent = 'Open Run Mode: Tracks continuous GPS distance, speed & splits.';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. POST-RUN ANALYTICS (OFFLINE ROUTE CANVAS & SPEED CHART)
+     * =========================================================================
+     */
+    function openRunSummary(run) {
+      AppState.activeSummaryRun = run;
+      const modal = document.getElementById('summary-modal');
+      modal.classList.remove('hidden');
+
+      const pill = document.getElementById('summary-result-pill');
+      pill.textContent = run.goalStatus;
+      pill.className = run.goalPassed
+        ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+        : 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-rose-500/15 text-rose-600 dark:text-rose-400';
+
+      document.getElementById('summary-title').textContent = run.goalName;
+      document.getElementById('summary-date').textContent = new Date(run.timestamp).toLocaleString([], {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+      document.getElementById('summary-dist').textContent = `${(run.distanceMeters / 1000).toFixed(2)} km (${Math.round(run.distanceMeters)}m)`;
+      document.getElementById('summary-time').textContent = formatDuration(run.durationMs);
+      document.getElementById('summary-speeds').textContent = `${run.avgSpeedKmh.toFixed(1)} / ${run.maxSpeedKmh.toFixed(1)} km/h`;
+      document.getElementById('summary-margin').textContent = run.marginText;
+
+      // Render Splits Table
+      const splitsEl = document.getElementById('summary-splits-table');
+      if (run.splits && run.splits.length > 0) {
+        splitsEl.innerHTML = run.splits
+          .map(
+            (s) => `
+            <div class="py-2 flex items-center justify-between">
+              <span class="font-bold">Lap ${s.lapNumber} (${s.distanceM}m)</span>
+              <span>${formatShortTime(s.splitTimeMs / 1000)}</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">${s.avgSpeedKmh.toFixed(1)} km/h</span>
+            </div>`
+          )
+          .join('');
+      } else {
+        splitsEl.innerHTML = `<div class="py-2 text-slate-400 text-center">Run distance under 400m (no lap splits recorded)</div>`;
+      }
+
+      // Draw Route Path & Speed Chart after layout paints
+      requestAnimationFrame(() => {
+        drawRoutePathCanvas(run.coordinates);
+        drawSpeedProfileCanvas(run.coordinates);
+      });
+    }
+
+    function drawRoutePathCanvas(coords) {
+      const canvas = document.getElementById('summary-route-canvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // Subtle grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < rect.width; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, rect.height); ctx.stroke();
+      }
+      for (let y = 20; y < rect.height; y += 28) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(rect.width, y); ctx.stroke();
+      }
+
+      if (!coords || coords.length < 2) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Stationary or < 2 GPS points recorded', rect.width / 2, rect.height / 2);
+        return;
+      }
+
+      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+      coords.forEach((c) => {
+        if (c.lat < minLat) minLat = c.lat;
+        if (c.lat > maxLat) maxLat = c.lat;
+        if (c.lng < minLng) minLng = c.lng;
+        if (c.lng > maxLng) maxLng = c.lng;
+      });
+
+      const pad = 24;
+      const drawW = rect.width - pad * 2;
+      const drawH = rect.height - pad * 2;
+      const latSpan = Math.max(0.0001, maxLat - minLat);
+      const lngSpan = Math.max(0.0001, maxLng - minLng);
+      const scale = Math.min(drawW / lngSpan, drawH / latSpan);
+
+      const offsetX = pad + (drawW - lngSpan * scale) / 2;
+      const offsetY = pad + (drawH - latSpan * scale) / 2;
+
+      const project = (c) => ({
+        x: offsetX + (c.lng - minLng) * scale,
+        y: rect.height - (offsetY + (c.lat - minLat) * scale)
+      });
+
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (let i = 1; i < coords.length; i++) {
+        const p1 = project(coords[i - 1]);
+        const p2 = project(coords[i]);
+        const spd = coords[i].speedKmh || 0;
+        ctx.strokeStyle = spd >= 13 ? '#10b981' : spd >= 8 ? '#f59e0b' : '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Start & End Dots
+      const startP = project(coords[0]);
+      const endP = project(coords[coords.length - 1]);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(startP.x, startP.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(endP.x, endP.y, 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawSpeedProfileCanvas(coords) {
+      const canvas = document.getElementById('summary-speed-canvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      if (!coords || coords.length < 2) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Insufficient speed telemetry for chart', rect.width / 2, rect.height / 2);
+        return;
+      }
+
+      const maxSpd = Math.max(15, ...coords.map((c) => c.speedKmh || 0));
+      const pad = 16;
+      const w = rect.width - pad * 2;
+      const h = rect.height - pad * 2;
+
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+
+      coords.forEach((c, idx) => {
+        const x = pad + (idx / (coords.length - 1)) * w;
+        const y = rect.height - pad - ((c.speedKmh || 0) / maxSpd) * h;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    /**
+     * =========================================================================
+     * 8. HISTORY & PERSONAL BESTS DASHBOARD (INDEXEDDB)
+     * =========================================================================
+     */
+    async function refreshHistoryAndPBs() {
+      AppState.allRuns = await LocalDB.getAllRuns();
+      document.getElementById('storage-run-count').textContent = `${AppState.allRuns.length} Runs Stored`;
+      computePersonalBests(AppState.allRuns);
+      renderHistoryList();
+    }
+
+    function computePersonalBests(runs) {
+      let best1600Sec = Infinity;
+      let best5kSec = Infinity;
+      let longestM = 0;
+      let topAvgSpeed = 0;
+
+      // Track daily streak
+      const uniqueDays = new Set();
+
+      runs.forEach((r) => {
+        if (r.distanceMeters > longestM) longestM = r.distanceMeters;
+        if (r.avgSpeedKmh > topAvgSpeed) topAvgSpeed = r.avgSpeedKmh;
+
+        const durSec = r.durationMs / 1000;
+        if (r.distanceMeters >= 1580 && durSec > 60 && durSec < best1600Sec) {
+          best1600Sec = durSec;
+        }
+        if (r.distanceMeters >= 4950 && durSec > 180 && durSec < best5kSec) {
+          best5kSec = durSec;
+        }
+
+        const dayKey = new Date(r.timestamp).toISOString().slice(0, 10);
+        uniqueDays.add(dayKey);
+      });
+
+      // Compute consecutive day streak ending today or yesterday
+      let streak = 0;
+      const checkDate = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = checkDate.toISOString().slice(0, 10);
+        if (uniqueDays.has(key)) {
+          streak++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else if (i === 0) {
+          // Allow streak if user ran yesterday and hasn't run yet today
+          checkDate.setDate(checkDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      document.getElementById('pb-1600m').textContent = best1600Sec < Infinity ? formatShortTime(best1600Sec) : '--:--';
+      document.getElementById('pb-5km').textContent = best5kSec < Infinity ? formatShortTime(best5kSec) : '--:--';
+      document.getElementById('pb-longest').textContent = `${(longestM / 1000).toFixed(2)} km`;
+      document.getElementById('pb-speed').textContent = `${topAvgSpeed.toFixed(1)} km/h`;
+      document.getElementById('pb-streak-badge').textContent = `🔥 ${streak} Day Streak`;
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list');
+      const query = (document.getElementById('history-search').value || '').toLowerCase().trim();
+
+      const filtered = AppState.allRuns.filter((r) => {
+        if (AppState.historyFilter === 'exam' && r.goalMode !== 'exam') return false;
+        if (AppState.historyFilter === 'passed' && !r.goalPassed) return false;
+        if (query) {
+          const hay = `${r.goalName} ${r.goalStatus} ${new Date(r.timestamp).toLocaleDateString()}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1">
+            <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No runs found in local storage</p>
+            <p class="text-[11px] text-slate-400">Complete a GPS run or import a backup JSON file.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((r) => {
+          const dateStr = new Date(r.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+          const badgeClass = r.goalPassed
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+            : 'bg-rose-500/15 text-rose-700 dark:text-rose-400';
+
+          return `
+            <div onclick="openHistoryRunById('${r.id}')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase ${badgeClass}">${r.goalStatus}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">${dateStr}</span>
+                </div>
+                <div class="text-xs font-extrabold truncate mt-1">${r.goalName}</div>
+                <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  ${(r.distanceMeters / 1000).toFixed(2)} km • ${formatDuration(r.durationMs)} • ${r.avgSpeedKmh.toFixed(1)} km/h
+                </div>
+              </div>
+              <div class="shrink-0 text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>`;
+        })
+        .join('');
+    }
+
+    window.openHistoryRunById = function(id) {
+      const found = AppState.allRuns.find((r) => r.id === id);
+      if (found) openRunSummary(found);
+    };
+
+    /**
+     * =========================================================================
+     * 9. IN-APP CAMERA & REAL-TIME HUD OVERLAY COMPOSITOR (<canvas> + MediaRecorder)
+     * =========================================================================
+     */
+    async function startCameraFeed() {
+      const video = document.getElementById('camera-video');
+      const fallback = document.getElementById('camera-fallback');
+      const fallbackMsg = document.getElementById('camera-fallback-msg');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        fallbackMsg.textContent = 'Camera API not available in this browser context (requires HTTPS or localhost).';
+        return;
+      }
+
+      if (AppState.cameraStream) {
+        AppState.cameraStream.getTracks().forEach((t) => t.stop());
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: AppState.facingMode, width: { ideal: 1080 }, height: { ideal: 1440 } },
+          audio: true
+        });
+        AppState.cameraStream = stream;
+        video.srcObject = stream;
+        await video.play();
+        fallback.classList.add('hidden');
+        startCameraCompositorLoop();
+      } catch (err) {
+        // Retry video-only if microphone permission was denied
+        try {
+          const videoOnlyStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: AppState.facingMode }
+          });
+          AppState.cameraStream = videoOnlyStream;
+          video.srcObject = videoOnlyStream;
+          await video.play();
+          fallback.classList.add('hidden');
+          startCameraCompositorLoop();
+        } catch (err2) {
+          fallback.classList.remove('hidden');
+          fallbackMsg.textContent = 'Camera permission denied. Allow camera access in browser settings and tap Enable Camera.';
+        }
+      }
+    }
+
+    function getOverlayTelemetrySnapshot() {
+      const source = document.getElementById('camera-stats-source').value;
+      const useLive =
+        source === 'live' ||
+        (source === 'auto' && (AppState.status !== 'idle' || AppState.totalMeters > 0 || AppState.allRuns.length === 0));
+
+      if (useLive) {
+        const elapsedMs = getCurrentElapsedMs();
+        const distKm = AppState.totalMeters / 1000;
+        const hrs = elapsedMs / 3600000;
+        const avgSpd = hrs > 0.0005 ? distKm / hrs : 0;
+        return {
+          title: AppState.goal.name,
+          distKm: distKm.toFixed(2),
+          distM: Math.round(AppState.totalMeters),
+          timeStr: formatDuration(elapsedMs),
+          avgSpeed: avgSpd.toFixed(1),
+          maxSpeed: AppState.maxSpeedKmh.toFixed(1),
+          status: AppState.status === 'running' ? 'LIVE GPS TRACKING' : 'CUSTOM RUN',
+          dateStr: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+        };
+      } else {
+        const latest = AppState.activeSummaryRun || AppState.allRuns[0];
+        return {
+          title: latest.goalName,
+          distKm: (latest.distanceMeters / 1000).toFixed(2),
+          distM: Math.round(latest.distanceMeters),
+          timeStr: formatDuration(latest.durationMs),
+          avgSpeed: latest.avgSpeedKmh.toFixed(1),
+          maxSpeed: latest.maxSpeedKmh.toFixed(1),
+          status: latest.goalStatus,
+          dateStr: new Date(latest.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+        };
+      }
+    }
+
+    function startCameraCompositorLoop() {
+      cancelAnimationFrame(AppState.cameraRafId);
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('camera-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const renderFrame = () => {
+        if (video.readyState >= 2) {
+          const vw = video.videoWidth || 720;
+          const vh = video.videoHeight || 960;
+          // Target 3:4 portrait aspect ratio
+          const targetW = 720;
+          const targetH = 960;
+          if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+
+          // Center-crop video to fill 720x960 cleanly
+          const srcAspect = vw / vh;
+          const dstAspect = targetW / targetH;
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (srcAspect > dstAspect) {
+            sw = vh * dstAspect;
+            sx = (vw - sw) / 2;
+          } else {
+            sh = vw / dstAspect;
+            sy = (vh - sh) / 2;
+          }
+
+          ctx.save();
+          if (AppState.facingMode === 'user') {
+            ctx.translate(targetW, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          ctx.restore();
+
+          // Draw Verified Telemetry HUD Overlay
+          drawCameraHudOverlay(ctx, targetW, targetH, getOverlayTelemetrySnapshot());
+        }
+        AppState.cameraRafId = requestAnimationFrame(renderFrame);
+      };
+      AppState.cameraRafId = requestAnimationFrame(renderFrame);
+    }
+
+    function drawCameraHudOverlay(ctx, w, h, stats) {
+      const style = AppState.hudStyle;
+
+      // Top-right GPS VERIFIED RUN Badge (Common to all styles)
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      roundRect(ctx, w - 255, 28, 227, 42, 21);
+      ctx.fill();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(w - 232, 49, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 14px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('GPS VERIFIED RUN', w - 216, 54);
+      ctx.restore();
+
+      if (style === 'glass') {
+        // Style 1: Minimal Glass HUD Card at Bottom
+        const cardX = 28, cardY = h - 255, cardW = w - 56, cardH = 225;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        roundRect(ctx, cardX, cardY, cardW, cardH, 28);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Header line
+        ctx.fillStyle = '#10b981';
+        ctx.font = '800 16px Inter, sans-serif';
+        ctx.fillText(`${stats.status} • ${stats.title.toUpperCase()}`, cardX + 24, cardY + 38);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillText(stats.dateStr, cardX + 24, cardY + 62);
+
+        // Big Distance & Time
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 44px "JetBrains Mono", monospace';
+        ctx.fillText(`${stats.distKm} KM`, cardX + 24, cardY + 118);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillText(`(${stats.distM} m)`, cardX + 255, cardY + 116);
+
+        // Bottom 3 stats row
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.fillText('TIME', cardX + 24, cardY + 158);
+        ctx.fillText('AVG SPEED', cardX + 245, cardY + 158);
+        ctx.fillText('MAX SPEED', cardX + 465, cardY + 158);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 24px "JetBrains Mono", monospace';
+        ctx.fillText(stats.timeStr, cardX + 24, cardY + 190);
+        ctx.fillText(`${stats.avgSpeed} km/h`, cardX + 245, cardY + 190);
+        ctx.fillText(`${stats.maxSpeed} km/h`, cardX + 465, cardY + 190);
+
+      } else if (style === 'tactical') {
+        // Style 2: Tactical Exam Stamp Card
+        const cardX = 28, cardY = h - 270, cardW = w - 56, cardH = 240;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+        roundRect(ctx, cardX, cardY, cardW, cardH, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(cardX, cardY, cardW, 44);
+        ctx.fillStyle = '#020617';
+        ctx.font = '900 17px Inter, sans-serif';
+        ctx.fillText(`CADENCEPRO EXAM RECORD — ${stats.status}`, cardX + 18, cardY + 28);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillText(stats.title, cardX + 20, cardY + 78);
+
+        ctx.fillStyle = '#10b981';
+        ctx.font = '900 42px "JetBrains Mono", monospace';
+        ctx.fillText(`${stats.distKm} KM / ${stats.distM} M`, cardX + 20, cardY + 132);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '800 22px "JetBrains Mono", monospace';
+        ctx.fillText(`TIME: ${stats.timeStr}   AVG: ${stats.avgSpeed} km/h`, cardX + 20, cardY + 176);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 15px "JetBrains Mono", monospace';
+        ctx.fillText(`PEAK: ${stats.maxSpeed} km/h  |  ${stats.dateStr}`, cardX + 20, cardY + 214);
+
+      } else {
+        // Style 3: Bottom Sports Broadcast Ticker
+        const barH = 145;
+        const barY = h - barH;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(0, barY, w, barH);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(0, barY, w, 6);
+
+        ctx.fillStyle = '#10b981';
+        ctx.font = '800 15px Inter, sans-serif';
+        ctx.fillText(`${stats.title.toUpperCase()} • ${stats.status} • ${stats.dateStr}`, 28, barY + 34);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px "JetBrains Mono", monospace';
+        ctx.fillText(`${stats.distKm}km (${stats.distM}m)`, 28, barY + 80);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 24px "JetBrains Mono", monospace';
+        ctx.fillText(`⏱ ${stats.timeStr}   ⚡ AVG ${stats.avgSpeed} km/h   🔥 MAX ${stats.maxSpeed} km/h`, 28, barY + 122);
+      }
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function captureHudPhoto() {
+      const canvas = document.getElementById('camera-canvas');
+      if (!AppState.cameraStream) {
+        showToast('Enable camera first to capture photo');
+        return;
+      }
+      const dataUrl = canvas.toDataURL('image/png');
+      const card = document.getElementById('captured-media-card');
+      const container = document.getElementById('captured-preview-container');
+      const dlBtn = document.getElementById('btn-download-media');
+
+      document.getElementById('captured-media-title').textContent = 'GPS Verified Photo Ready';
+      container.innerHTML = `<img src="${dataUrl}" class="max-h-60 w-auto object-contain" alt="Verified Run Photo" />`;
+      dlBtn.href = dataUrl;
+      dlBtn.download = `CadencePro_Run_${Date.now()}.png`;
+      card.classList.remove('hidden');
+      showToast('Photo Captured with HUD Overlay');
+    }
+
+    function toggleHudVideoRecording() {
+      if (!AppState.cameraStream) {
+        showToast('Enable camera first to record video');
+        return;
+      }
+
+      if (AppState.isRecording) {
+        // Stop Recording
+        AppState.mediaRecorder.stop();
+        AppState.isRecording = false;
+        clearInterval(AppState.recIntervalId);
+        document.getElementById('rec-indicator').classList.add('hidden');
+        document.getElementById('record-btn-label').textContent = 'RECORD VIDEO';
+        document.getElementById('record-btn-dot').className = 'w-3 h-3 rounded-full bg-white';
+        return;
+      }
+
+      // Start Recording 30fps Canvas Stream + Mic Audio
+      const canvas = document.getElementById('camera-canvas');
+      const canvasStream = canvas.captureStream(30);
+      const audioTracks = AppState.cameraStream.getAudioTracks();
+      if (audioTracks.length > 0) {
+        canvasStream.addTrack(audioTracks[0]);
+      }
+
+      AppState.recordedChunks = [];
+      let mimeType = 'video/webm;codecs=vp9,opus';
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '';
+      }
+
+      try {
+        AppState.mediaRecorder = mimeType
+          ? new MediaRecorder(canvasStream, { mimeType })
+          : new MediaRecorder(canvasStream);
+      } catch (e) {
+        showToast('Video recording not supported on this device');
+        return;
+      }
+
+      AppState.mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) AppState.recordedChunks.push(e.data);
+      };
+
+      AppState.mediaRecorder.onstop = () => {
+        const blob = new Blob(AppState.recordedChunks, { type: AppState.mediaRecorder.mimeType || 'video/webm' });
+        const videoUrl = URL.createObjectURL(blob);
+
+        const card = document.getElementById('captured-media-card');
+        const container = document.getElementById('captured-preview-container');
+        const dlBtn = document.getElementById('btn-download-media');
+
+        document.getElementById('captured-media-title').textContent = 'HUD Video Recording Ready';
+        container.innerHTML = `<video src="${videoUrl}" controls playsinline class="max-h-60 w-auto"></video>`;
+        dlBtn.href = videoUrl;
+        dlBtn.download = `CadencePro_Video_${Date.now()}.webm`;
+        card.classList.remove('hidden');
+        showToast('Video Saved with Live Stats Overlay');
+      };
+
+      AppState.mediaRecorder.start(250);
+      AppState.isRecording = true;
+      AppState.recStartTime = Date.now();
+      document.getElementById('rec-indicator').classList.remove('hidden');
+      document.getElementById('record-btn-label').textContent = 'STOP RECORDING';
+      document.getElementById('record-btn-dot').className = 'w-3 h-3 rounded-sm bg-white animate-pulse';
+
+      AppState.recIntervalId = setInterval(() => {
+        const sec = Math.floor((Date.now() - AppState.recStartTime) / 1000);
+        document.getElementById('rec-timer').textContent = `REC ${formatShortTime(sec)}`;
+      }, 500);
+    }
+
+    /**
+     * =========================================================================
+     * 10. NAVIGATION, THEME, BACKUP EXPORT/IMPORT & EVENT BINDINGS
+     * =========================================================================
+     */
+    window.switchTab = function(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.className = isTarget
+          ? 'nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold transition'
+          : 'nav-btn min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold transition';
+      });
+
+      if (tabName === 'camera' && !AppState.cameraStream) {
+        startCameraFeed();
+      }
+      if (tabName === 'history') {
+        refreshHistoryAndPBs();
+      }
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-content').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2500);
+    }
+
+    function showAlert(msg) {
+      const banner = document.getElementById('alert-banner');
+      document.getElementById('alert-banner-text').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function showConfirmDialog(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          document.getElementById('confirm-ok-btn').onclick = null;
+          document.getElementById('confirm-cancel-btn').onclick = null;
+          resolve(result);
+        };
+
+        document.getElementById('confirm-ok-btn').onclick = () => cleanup(true);
+        document.getElementById('confirm-cancel-btn').onclick = () => cleanup(false);
+      });
+    }
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      SettingsStore.setTheme(theme);
+    }
+
+    function updateVoiceUI() {
+      const pill = document.getElementById('voice-status-pill');
+      const icon = document.getElementById('voice-icon');
+      if (AppState.voiceEnabled) {
+        pill.textContent = '🔊 Voice ON';
+        icon.textContent = '🔊';
+      } else {
+        pill.textContent = '🔇 Muted';
+        icon.textContent = '🔇';
+      }
+    }
+
+    // Initialize Application on Window Load
+    window.addEventListener('DOMContentLoaded', async () => {
+      // 1. Apply Saved Theme
+      applyTheme(SettingsStore.getTheme());
+      updateVoiceUI();
+
+      // 2. Initialize IndexedDB & Load Runs
+      await LocalDB.init();
+      await refreshHistoryAndPBs();
+
+      // 3. Render Initial Goal & Start Passive High-Accuracy GPS
+      renderActiveGoalHeader();
+      initPassiveGpsMonitor();
+
+      // 4. Bottom Navigation Tabs
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 5. Theme Toggle & Voice Toggle
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      document.getElementById('btn-toggle-voice').addEventListener('click', () => {
+        AppState.voiceEnabled = !AppState.voiceEnabled;
+        SettingsStore.setVoice(AppState.voiceEnabled);
+        updateVoiceUI();
+        showToast(AppState.voiceEnabled ? 'Voice Coach Enabled' : 'Voice Coach Muted');
+      });
+
+      document.getElementById('alert-banner-close').addEventListener('click', () => {
+        document.getElementById('alert-banner').classList.add('hidden');
+      });
+
+      // 6. Run Controls
+      document.getElementById('btn-start-run').addEventListener('click', startRun);
+      document.getElementById('btn-pause-run').addEventListener('click', pauseRun);
+      document.getElementById('btn-resume-run').addEventListener('click', resumeRun);
+      setupHoldToFinish('btn-hold-finish-running', 'hold-fill-running');
+      setupHoldToFinish('btn-hold-finish-paused', 'hold-fill-paused');
+
+      // 7. Custom Goal Builder Controls
+      document.querySelectorAll('.goal-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCustomMode = btn.dataset.goalMode;
+          document.querySelectorAll('.goal-mode-btn').forEach((b) => {
+            const active = b.dataset.goalMode === selectedCustomMode;
+            b.className = active
+              ? 'goal-mode-btn py-2.5 px-2 rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'goal-mode-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900';
+          });
+
+          document.getElementById('custom-distance-group').style.display =
+            selectedCustomMode === 'exam' || selectedCustomMode === 'distance' ? 'block' : 'none';
+          document.getElementById('custom-time-group').style.display =
+            selectedCustomMode === 'exam' || selectedCustomMode === 'time' ? 'grid' : 'none';
+          updateCustomPreview();
+        });
+      });
+
+      ['custom-goal-meters', 'custom-goal-mins', 'custom-goal-secs'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCustomPreview);
+      });
+
+      document.getElementById('btn-save-custom-goal').addEventListener('click', () => {
+        const name = document.getElementById('custom-goal-name').value.trim() || 'Custom Session';
+        const targetMeters = Math.max(100, Number(document.getElementById('custom-goal-meters').value) || 0);
+        const mins = Math.max(0, Number(document.getElementById('custom-goal-mins').value) || 0);
+        const secs = Math.max(0, Number(document.getElementById('custom-goal-secs').value) || 0);
+        const targetSeconds = mins * 60 + secs;
+
+        if ((selectedCustomMode === 'exam' || selectedCustomMode === 'time') && targetSeconds <= 0) {
+          showToast('Please enter a target time > 0 seconds');
+          return;
+        }
+        applyPreset(selectedCustomMode, name, targetMeters, targetSeconds);
+      });
+
+      // 8. Camera & HUD Overlay Controls
+      document.getElementById('btn-enable-camera').addEventListener('click', startCameraFeed);
+      document.getElementById('btn-switch-camera').addEventListener('click', () => {
+        AppState.facingMode = AppState.facingMode === 'environment' ? 'user' : 'environment';
+        startCameraFeed();
+      });
+
+      document.querySelectorAll('.hud-style-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          AppState.hudStyle = btn.dataset.hudStyle;
+          document.querySelectorAll('.hud-style-btn').forEach((b) => {
+            const active = b.dataset.hudStyle === AppState.hudStyle;
+            b.className = active
+              ? 'hud-style-btn py-2.5 px-2 rounded-xl text-[11px] font-extrabold border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 transition'
+              : 'hud-style-btn py-2.5 px-2 rounded-xl text-[11px] font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+          });
+        });
+      });
+
+      document.getElementById('btn-capture-photo').addEventListener('click', captureHudPhoto);
+      document.getElementById('btn-record-video').addEventListener('click', toggleHudVideoRecording);
+      document.getElementById('btn-close-captured').addEventListener('click', () => {
+        document.getElementById('captured-media-card').classList.add('hidden');
+      });
+
+      document.getElementById('btn-share-media').addEventListener('click', async () => {
+        const dl = document.getElementById('btn-download-media');
+        if (navigator.share) {
+          try {
+            const res = await fetch(dl.href);
+            const blob = await res.blob();
+            const file = new File([blob], dl.download, { type: blob.type });
+            await navigator.share({
+              title: 'CadencePro Verified Run',
+              text: 'My verified GPS running record on CadencePro!',
+              files: [file]
+            });
+          } catch (e) {
+            showToast('Use Save to Device button to download file');
+          }
+        } else {
+          showToast('Web Share unavailable — tap Save to Device');
+        }
+      });
+
+      // 9. History Search, Filter, Export & Import JSON
+      document.getElementById('history-search').addEventListener('input', renderHistoryList);
+      document.querySelectorAll('.history-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          AppState.historyFilter = btn.dataset.filter;
+          document.querySelectorAll('.history-filter-btn').forEach((b) => {
+            const active = b.dataset.filter === AppState.historyFilter;
+            b.className = active
+              ? 'history-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950 shrink-0'
+              : 'history-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+          });
+          renderHistoryList();
+        });
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', async () => {
+        const runs = await LocalDB.getAllRuns();
+        const payload = {
+          app: 'CadencePro',
+          exportedAt: new Date().toISOString(),
+          goalSetting: AppState.goal,
+          runs
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CadencePro_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${runs.length} runs to JSON`);
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const importedRuns = Array.isArray(parsed) ? parsed : parsed.runs;
+          if (!Array.isArray(importedRuns)) throw new Error('Invalid backup format');
+
+          for (const r of importedRuns) {
+            if (r && r.id && typeof r.distanceMeters === 'number') {
+              await LocalDB.saveRun(r);
+            }
+          }
+          await refreshHistoryAndPBs();
+          showToast(`Restored ${importedRuns.length} runs from backup`);
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-all-history').addEventListener('click', async () => {
+        const ok = await showConfirmDialog(
+          'Clear All Local History?',
+          'This will permanently delete all locally stored runs, GPS routes, and personal bests from this device.'
+        );
+        if (ok) {
+          await LocalDB.clearAllRuns();
+          await refreshHistoryAndPBs();
+          showToast('All local history cleared');
+        }
+      });
+
+      // 10. Summary Modal Controls
+      document.getElementById('btn-close-summary').addEventListener('click', () => {
+        document.getElementById('summary-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-summary-to-camera').addEventListener('click', () => {
+        document.getElementById('summary-modal').classList.add('hidden');
+        document.getElementById('camera-stats-source').value = 'latest';
+        switchTab('camera');
+      });
+
+      document.getElementById('btn-delete-summary-run').addEventListener('click', async () => {
+        if (!AppState.activeSummaryRun) return;
+        const ok = await showConfirmDialog('Delete Run Record?', 'Remove this run permanently from your local device history?');
+        if (ok) {
+          await LocalDB.deleteRun(AppState.activeSummaryRun.id);
+          document.getElementById('summary-modal').classList.add('hidden');
+          await refreshHistoryAndPBs();
+          showToast('Run deleted');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
